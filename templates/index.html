@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SolarServe Pro — Smart Service Booking System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --white:#FFFFFF; --black:#0A0A0F; --off-white:#F8F4FF;
+  --pink:#FF2D78; --pink-lt:#FF6FA3; --pink-dk:#C4004E; --pink-pale:#FFF0F5; --pink-soft:#FFD6E7;
+  --blue:#1A6FFF; --blue-lt:#5B9FFF; --blue-dk:#0040CC; --blue-pale:#EFF6FF; --blue-soft:#C7DEFF;
+  --green:#00C896; --green-lt:#33DDB0; --green-dk:#009970; --green-pale:#EAFFF8; --green-soft:#B3F0E0;
+  --purple:#8B2BE2; --purple-lt:#B06BFF; --purple-pale:#F5EEFF;
+  --ink:#12121A; --ink2:#1E1E2E; --ink3:#2A2A3E; --ink4:#363654;
+  --slate:#6B7BA4; --slate-lt:#9BAACF; --fog:#C8CEE3;
+  --border-light:rgba(139,43,226,0.12); --border-mid:rgba(26,111,255,0.18); --border-pink:rgba(255,45,120,0.15);
+  --shadow-pink:0 8px 32px rgba(255,45,120,0.18); --shadow-blue:0 8px 32px rgba(26,111,255,0.18); --shadow-green:0 8px 32px rgba(0,200,150,0.18);
+  --font-head:'Fraunces',serif; --font-body:'Plus Jakarta Sans',sans-serif;
+  --r-sm:8px; --r-md:14px; --r-lg:20px; --r-xl:28px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--off-white);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+
+/* ── MESH BG ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background: radial-gradient(ellipse 900px 600px at 20% 10%, rgba(255,45,120,0.07) 0%, transparent 70%),
+              radial-gradient(ellipse 700px 500px at 80% 80%, rgba(26,111,255,0.08) 0%, transparent 70%),
+              radial-gradient(ellipse 500px 400px at 60% 40%, rgba(0,200,150,0.06) 0%, transparent 70%),
+              radial-gradient(ellipse 400px 300px at 10% 70%, rgba(139,43,226,0.05) 0%, transparent 70%);}
+
+/* ── AUTH ── */
+#auth-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0A0A0F 0%,#12122A 50%,#0A1225 100%);}
+#auth-screen::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 800px 800px at 30% 30%, rgba(255,45,120,0.15) 0%, transparent 60%),
+             radial-gradient(ellipse 600px 600px at 75% 70%, rgba(26,111,255,0.15) 0%, transparent 60%),
+             radial-gradient(ellipse 400px 400px at 55% 50%, rgba(0,200,150,0.1) 0%, transparent 60%);
+  pointer-events:none;}
+.auth-wrap{display:grid;grid-template-columns:1.1fr 0.9fr;width:960px;max-width:96vw;min-height:620px;border-radius:var(--r-xl);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,0.6);position:relative;z-index:1;}
+.auth-left{
+  background:linear-gradient(155deg,#1A003A 0%,#0D1A3A 50%,#001A2E 100%);
+  padding:52px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.auth-left::before{content:'☀';position:absolute;font-size:320px;opacity:.025;right:-60px;top:-40px;line-height:1;pointer-events:none;}
+.auth-logo-mark{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--pink),var(--blue));display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:16px;box-shadow:0 8px 24px rgba(255,45,120,0.4);}
+.auth-brand-name{font-family:var(--font-head);font-size:2.4rem;font-weight:900;
+  background:linear-gradient(135deg,var(--pink-lt) 0%,var(--white) 40%,var(--blue-lt) 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-bottom:10px;}
+.auth-brand-sub{color:rgba(255,255,255,0.5);font-size:.9rem;line-height:1.5;margin-bottom:32px;}
+.auth-feature{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.auth-feat-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.auth-feat-text{font-size:.83rem;color:rgba(255,255,255,0.65);line-height:1.3;}
+.auth-right{background:var(--white);padding:48px 44px;display:flex;flex-direction:column;justify-content:center;}
+.auth-tabs{display:flex;background:var(--off-white);border-radius:var(--r-sm);padding:4px;gap:4px;margin-bottom:28px;}
+.auth-tab{flex:1;padding:9px;border-radius:6px;cursor:pointer;font-size:.87rem;font-weight:600;text-align:center;color:var(--slate);transition:.2s;}
+.auth-tab.active{background:var(--white);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.auth-form{display:flex;flex-direction:column;gap:14px;}
+.fld{display:flex;flex-direction:column;gap:5px;}
+.fld label{font-size:.74rem;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.05em;}
+.fld input,.fld select{border:1.5px solid var(--fog);border-radius:var(--r-sm);padding:11px 14px;font-family:var(--font-body);font-size:.9rem;color:var(--ink);outline:none;transition:.2s;background:var(--white);}
+.fld input:focus,.fld select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,111,255,0.1);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.auth-btn{padding:13px;border:none;border-radius:var(--r-sm);font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s;width:100%;margin-top:6px;
+  background:linear-gradient(135deg,var(--pink) 0%,var(--blue) 100%);color:var(--white);}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,45,120,0.35);}
+.auth-hint{text-align:center;font-size:.78rem;color:var(--slate);margin-top:12px;}
+.auth-hint span{color:var(--blue);cursor:pointer;font-weight:600;}
+
+/* ── APP SHELL ── */
+#app{display:none;min-height:100vh;position:relative;z-index:1;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:252px;
+  background:var(--white);
+  border-right:1.5px solid rgba(139,43,226,0.08);
+  display:flex;flex-direction:column;z-index:200;
+  box-shadow:4px 0 24px rgba(26,111,255,0.06);}
+.sb-top{padding:24px 20px 18px;border-bottom:1.5px solid rgba(139,43,226,0.07);}
+.sb-logo{display:flex;align-items:center;gap:10px;}
+.sb-logo-ico{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--pink),var(--blue));display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 12px rgba(255,45,120,0.3);flex-shrink:0;}
+.sb-logo-text .name{font-family:var(--font-head);font-size:1.25rem;font-weight:900;background:linear-gradient(135deg,var(--pink-dk),var(--blue-dk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sb-logo-text .tag{font-size:.63rem;color:var(--slate);text-transform:uppercase;letter-spacing:.06em;margin-top:1px;}
+.nav-sec{font-size:.63rem;font-weight:800;color:var(--fog);letter-spacing:.1em;text-transform:uppercase;padding:16px 20px 5px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 20px;
+  cursor:pointer;font-size:.87rem;font-weight:600;color:var(--slate);
+  transition:.15s;border-radius:0;position:relative;margin:1px 8px;border-radius:10px;}
+.nav-item:hover{background:var(--blue-pale);color:var(--blue);}
+.nav-item.active{background:linear-gradient(135deg,var(--pink-pale),var(--blue-pale));color:var(--blue);box-shadow:inset 0 0 0 1.5px rgba(26,111,255,0.15);}
+.nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:18px;background:linear-gradient(180deg,var(--pink),var(--blue));border-radius:0 3px 3px 0;}
+.nav-ico{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;padding:2px 8px;border-radius:20px;font-size:.66rem;font-weight:800;background:linear-gradient(135deg,var(--pink),var(--blue));color:var(--white);}
+.sb-foot{margin-top:auto;padding:14px 12px;border-top:1.5px solid rgba(139,43,226,0.07);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,var(--pink-pale),var(--blue-pale));cursor:pointer;transition:.2s;border:1.5px solid transparent;}
+.user-chip:hover{border-color:rgba(26,111,255,0.2);}
+.u-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:var(--white);flex-shrink:0;}
+.u-name{font-size:.84rem;font-weight:700;color:var(--ink);}
+.u-role{font-size:.68rem;color:var(--slate);}
+.u-out{margin-left:auto;font-size:.8rem;color:var(--slate);cursor:pointer;padding:4px 8px;border-radius:6px;transition:.15s;}
+.u-out:hover{color:var(--pink);background:var(--pink-pale);}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:fixed;left:252px;right:0;top:0;height:62px;
+  background:rgba(248,244,255,0.9);backdrop-filter:blur(20px);
+  border-bottom:1.5px solid rgba(139,43,226,0.08);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;z-index:100;box-shadow:0 2px 16px rgba(26,111,255,0.05);}
+.tb-title{font-family:var(--font-head);font-size:1.15rem;font-weight:700;color:var(--ink);}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--fog);border-radius:var(--r-sm);padding:7px 14px;transition:.2s;}
+.search-box:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,111,255,0.1);}
+.search-box input{border:none;outline:none;font-family:var(--font-body);font-size:.85rem;color:var(--ink);width:200px;background:transparent;}
+.search-box input::placeholder{color:var(--fog);}
+.icon-btn{width:38px;height:38px;border-radius:var(--r-sm);background:var(--white);border:1.5px solid var(--fog);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:.2s;position:relative;}
+.icon-btn:hover{border-color:var(--blue);background:var(--blue-pale);}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--pink);border:2px solid var(--off-white);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--r-sm);border:none;font-family:var(--font-body);font-size:.84rem;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap;}
+.btn-primary{background:linear-gradient(135deg,var(--pink) 0%,var(--blue) 100%);color:var(--white);box-shadow:0 4px 14px rgba(255,45,120,0.25);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(255,45,120,0.35);}
+.btn-blue{background:linear-gradient(135deg,var(--blue),var(--blue-lt));color:var(--white);}
+.btn-blue:hover{transform:translateY(-1px);box-shadow:var(--shadow-blue);}
+.btn-green{background:linear-gradient(135deg,var(--green-dk),var(--green));color:var(--white);}
+.btn-green:hover{transform:translateY(-1px);box-shadow:var(--shadow-green);}
+.btn-ghost{background:var(--white);color:var(--slate);border:1.5px solid var(--fog);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-pale);}
+.btn-danger{background:var(--pink-pale);color:var(--pink-dk);border:1.5px solid var(--pink-soft);}
+.btn-danger:hover{background:var(--pink-soft);}
+.btn-sm{padding:6px 13px;font-size:.77rem;}
+.btn-xs{padding:4px 10px;font-size:.71rem;}
+
+/* ── MAIN ── */
+.main{margin-left:252px;padding-top:62px;min-height:100vh;}
+.pg{padding:32px;display:none;animation:pgIn .3s ease;}
+.pg.on{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.pg-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px;gap:16px;flex-wrap:wrap;}
+.pg-hd h2{font-family:var(--font-head);font-size:1.8rem;font-weight:900;color:var(--ink);line-height:1.1;}
+.pg-hd p{font-size:.87rem;color:var(--slate);margin-top:5px;}
+.pg-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1.5px solid rgba(139,43,226,0.08);border-radius:var(--r-lg);overflow:hidden;transition:.2s;position:relative;}
+.card:hover{box-shadow:0 8px 32px rgba(26,111,255,0.1);border-color:rgba(26,111,255,0.15);}
+.card-body{padding:22px;}
+.card-hdr{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 22px 0;margin-bottom:14px;}
+.card-title{font-family:var(--font-head);font-size:1.05rem;font-weight:700;color:var(--ink);}
+.card-sub{font-size:.76rem;color:var(--slate);margin-top:3px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.mb18{margin-bottom:18px;}
+.mb22{margin-bottom:22px;}
+
+/* ── STAT CARDS ── */
+.stat{background:var(--white);border:1.5px solid rgba(139,43,226,0.08);border-radius:var(--r-lg);padding:20px 22px;position:relative;overflow:hidden;transition:.25s;cursor:default;}
+.stat:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,0.1);}
+.stat-stripe{position:absolute;top:0;left:0;right:0;height:4px;}
+.stat-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:14px;}
+.stat-lbl{font-size:.72rem;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
+.stat-val{font-family:var(--font-head);font-size:2.2rem;font-weight:900;line-height:1;margin-bottom:8px;}
+.stat-d{font-size:.76rem;font-weight:600;display:flex;align-items:center;gap:4px;}
+.stat-d.up{color:var(--green-dk);}
+.stat-d.dn{color:var(--pink);}
+.stat-d.neu{color:var(--slate);}
+.stat-ghost{position:absolute;right:-10px;bottom:-10px;font-size:5.5rem;opacity:.05;pointer-events:none;}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem;}
+.tbl th{text-align:left;padding:11px 14px;font-size:.68rem;font-weight:800;letter-spacing:.07em;color:var(--slate);text-transform:uppercase;background:var(--off-white);border-bottom:1.5px solid rgba(139,43,226,0.08);}
+.tbl td{padding:12px 14px;border-bottom:1px solid rgba(139,43,226,0.05);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tbody tr{transition:.12s;}
+.tbl tbody tr:hover td{background:rgba(26,111,255,0.03);}
+.td-id{font-family:var(--font-head);font-size:.82rem;font-weight:900;background:linear-gradient(135deg,var(--pink-dk),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer;}
+.td-name{font-weight:700;color:var(--ink);}
+.td-muted{color:var(--slate);font-size:.81rem;}
+.td-inr{font-weight:800;color:var(--green-dk);font-family:var(--font-head);}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.69rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;}
+.b-pending{background:rgba(255,167,0,0.1);color:#B36F00;border:1px solid rgba(255,167,0,0.2);}.b-pending::before{background:#FF9F00;}
+.b-confirmed{background:var(--blue-pale);color:var(--blue-dk);border:1px solid rgba(26,111,255,0.2);}.b-confirmed::before{background:var(--blue);}
+.b-inprogress{background:var(--purple-pale);color:var(--purple);border:1px solid rgba(139,43,226,0.2);}.b-inprogress::before{background:var(--purple);}
+.b-completed{background:var(--green-pale);color:var(--green-dk);border:1px solid rgba(0,200,150,0.2);}.b-completed::before{background:var(--green);}
+.b-cancelled{background:var(--pink-pale);color:var(--pink-dk);border:1px solid var(--pink-soft);}.b-cancelled::before{background:var(--pink);}
+.b-active{background:var(--green-pale);color:var(--green-dk);border:1px solid rgba(0,200,150,0.2);}.b-active::before{background:var(--green);}
+.b-inactive{background:var(--off-white);color:var(--slate);border:1px solid var(--fog);}.b-inactive::before{background:var(--fog);}
+.b-urgent{background:var(--pink-pale);color:var(--pink-dk);border:1px solid var(--pink-soft);}
+.b-high{background:rgba(255,107,0,0.08);color:#B34500;border:1px solid rgba(255,107,0,0.2);}
+
+/* ── FORM ── */
+.fsec{margin-bottom:24px;}
+.fsec-title{font-family:var(--font-head);font-size:.98rem;font-weight:700;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.fsec-title .bar{width:4px;height:18px;border-radius:2px;background:linear-gradient(180deg,var(--pink),var(--blue));}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fgrid .full{grid-column:1/-1;}
+.ff{display:flex;flex-direction:column;gap:5px;}
+.ff label{font-size:.72rem;font-weight:800;color:var(--slate);text-transform:uppercase;letter-spacing:.05em;}
+.ff input,.ff select,.ff textarea{border:1.5px solid var(--fog);border-radius:var(--r-sm);padding:10px 13px;font-family:var(--font-body);font-size:.9rem;color:var(--ink);outline:none;transition:.2s;background:var(--white);width:100%;}
+.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,111,255,0.08);}
+.ff textarea{resize:vertical;min-height:80px;}
+.ff select option{background:var(--white);}
+.form-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;}
+
+/* ── SERVICE SELECT ── */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.svc-card{border:2px solid var(--fog);border-radius:var(--r-md);padding:16px;cursor:pointer;transition:.2s;background:var(--white);position:relative;overflow:hidden;}
+.svc-card:hover{border-color:var(--blue);background:var(--blue-pale);transform:translateY(-2px);}
+.svc-card.sel{border-color:var(--pink);background:var(--pink-pale);box-shadow:0 4px 16px rgba(255,45,120,0.15);}
+.svc-card.sel::after{content:'✓';position:absolute;top:10px;right:11px;font-size:.68rem;font-weight:900;color:var(--white);background:linear-gradient(135deg,var(--pink),var(--blue));border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;}
+.svc-ico{font-size:1.9rem;margin-bottom:9px;}
+.svc-name{font-family:var(--font-head);font-weight:700;font-size:.92rem;color:var(--ink);margin-bottom:4px;}
+.svc-desc{font-size:.73rem;color:var(--slate);line-height:1.35;}
+.svc-price{font-size:.82rem;font-weight:800;color:var(--green-dk);margin-top:8px;}
+.svc-dur{font-size:.7rem;color:var(--slate);}
+
+/* ── SUMMARY PANEL ── */
+.summary{background:linear-gradient(160deg,var(--white) 0%,var(--pink-pale) 60%,var(--blue-pale) 100%);border:2px solid rgba(255,45,120,0.12);border-radius:var(--r-lg);padding:22px;position:sticky;top:16px;}
+.sum-ico{font-size:2.8rem;margin-bottom:10px;}
+.sum-name{font-family:var(--font-head);font-size:1.2rem;font-weight:900;color:var(--ink);margin-bottom:4px;}
+.sum-price{font-size:1.3rem;font-weight:800;color:var(--green-dk);margin-bottom:18px;}
+.sum-div{height:1.5px;background:linear-gradient(90deg,var(--pink-soft),var(--blue-soft));margin:14px 0;border-radius:2px;}
+.sum-row{display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:10px;}
+.sum-row span:first-child{color:var(--slate);}
+.sum-row span:last-child{font-weight:700;color:var(--ink);}
+.sum-total{display:flex;justify-content:space-between;font-size:1rem;font-weight:900;color:var(--green-dk);border-top:2px solid rgba(0,200,150,0.2);padding-top:12px;margin-top:4px;}
+.sum-info{display:flex;align-items:flex-start;gap:8px;background:var(--green-pale);border:1.5px solid rgba(0,200,150,0.2);border-radius:var(--r-sm);padding:10px 12px;font-size:.76rem;color:var(--green-dk);margin-top:14px;line-height:1.4;}
+
+/* ── CHARTS ── */
+.barchart{display:flex;align-items:flex-end;gap:7px;height:120px;padding-bottom:8px;}
+.bgrp{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+.bfill{width:100%;border-radius:5px 5px 0 0;transition:.5s;position:relative;cursor:default;}
+.bfill:hover::after{content:attr(data-v);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.65rem;font-weight:700;white-space:nowrap;padding:2px 6px;background:var(--ink);color:var(--white);border-radius:4px;pointer-events:none;}
+.blbl{font-size:.66rem;color:var(--slate);font-weight:600;}
+
+/* ── PROGRESS ── */
+.prow{margin-bottom:12px;}
+.phd{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;margin-bottom:5px;}
+.pb{height:7px;background:var(--fog);border-radius:4px;overflow:hidden;}
+.pf{height:100%;border-radius:4px;transition:width .9s cubic-bezier(.4,0,.2,1);}
+
+/* ── TIMELINE ── */
+.tl{display:flex;flex-direction:column;}
+.tli{display:flex;gap:13px;padding-bottom:18px;}
+.tli:last-child{padding-bottom:0;}
+.tll{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.tld{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;}
+.tld.done{background:var(--green-pale);color:var(--green-dk);border:2px solid rgba(0,200,150,0.3);}
+.tld.active{background:var(--pink-pale);color:var(--pink-dk);border:2px solid rgba(255,45,120,0.35);box-shadow:0 0 12px rgba(255,45,120,0.2);}
+.tld.pend{background:var(--off-white);color:var(--slate);border:2px solid var(--fog);}
+.tl-line{width:2px;flex:1;background:linear-gradient(180deg,rgba(139,43,226,0.15) 0%,transparent 100%);margin:4px 0;}
+.tli:last-child .tl-line{display:none;}
+.tlc{flex:1;padding-top:2px;}
+.tlt{font-size:.88rem;font-weight:700;color:var(--ink);}
+.tlt2{font-size:.74rem;color:var(--slate);margin-top:1px;}
+.tlt3{font-size:.72rem;color:var(--blue);margin-top:3px;}
+
+/* ── TECH CARD ── */
+.tech-card{background:var(--white);border:1.5px solid rgba(139,43,226,0.08);border-radius:var(--r-lg);padding:24px;text-align:center;transition:.2s;}
+.tech-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(26,111,255,0.12);border-color:rgba(26,111,255,0.2);}
+.t-av-wrap{position:relative;display:inline-block;margin-bottom:12px;}
+.t-av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto;border:2.5px solid;}
+.t-sdot{position:absolute;bottom:2px;right:2px;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--white);}
+.t-name{font-family:var(--font-head);font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:3px;}
+.t-spec{font-size:.77rem;color:var(--slate);margin-bottom:12px;}
+.t-stats{display:flex;justify-content:center;gap:20px;margin-bottom:12px;}
+.t-stat .v{font-family:var(--font-head);font-weight:900;font-size:1.1rem;color:var(--pink-dk);}
+.t-stat .l{font-size:.65rem;color:var(--slate);font-weight:600;}
+.t-skills{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:12px;}
+.t-skill{background:linear-gradient(135deg,var(--pink-pale),var(--blue-pale));color:var(--blue-dk);border:1px solid rgba(26,111,255,0.15);border-radius:20px;font-size:.68rem;padding:2px 9px;font-weight:700;}
+.t-btns{display:flex;gap:6px;justify-content:center;}
+
+/* ── REVIEW CARD ── */
+.rv-card{background:var(--white);border:1.5px solid rgba(139,43,226,0.08);border-radius:var(--r-lg);padding:20px;margin-bottom:14px;transition:.2s;}
+.rv-card:hover{border-color:rgba(255,45,120,0.15);box-shadow:0 6px 20px rgba(255,45,120,0.08);}
+.rv-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.rv-user{display:flex;align-items:center;gap:9px;}
+.rv-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--blue));display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:800;font-size:.82rem;flex-shrink:0;}
+.rv-nm{font-weight:700;font-size:.9rem;color:var(--ink);}
+.rv-dt{font-size:.71rem;color:var(--slate);}
+.rv-stars{font-size:1rem;letter-spacing:1px;}
+.rv-tech-tag{display:inline-flex;align-items:center;gap:5px;background:var(--blue-pale);color:var(--blue-dk);border:1px solid rgba(26,111,255,0.2);border-radius:20px;font-size:.71rem;font-weight:700;padding:2px 10px;margin-bottom:9px;}
+.rv-txt{font-size:.85rem;color:var(--slate);line-height:1.6;font-style:italic;}
+.rv-verify{display:flex;align-items:center;gap:5px;font-size:.71rem;color:var(--green-dk);font-weight:700;margin-top:9px;}
+
+/* ── STARS INPUT ── */
+.stars-in{display:flex;gap:5px;cursor:pointer;}
+.s-inp{font-size:1.7rem;color:var(--fog);transition:.12s;}
+.s-inp.lit{color:#FFB800;}
+.s-inp:hover{transform:scale(1.2);}
+
+/* ── NOTIF ── */
+.notif-item{display:flex;gap:13px;padding:16px 20px;border-bottom:1px solid rgba(139,43,226,0.06);cursor:pointer;transition:.15s;}
+.notif-item:last-child{border-bottom:none;}
+.notif-item:hover{background:rgba(26,111,255,0.03);}
+.notif-item.unread{background:linear-gradient(90deg,rgba(255,45,120,0.03),rgba(26,111,255,0.03));}
+.ni-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.ni-title{font-size:.88rem;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.ni-msg{font-size:.79rem;color:var(--slate);line-height:1.35;}
+.ni-time{font-size:.7rem;color:var(--fog);font-weight:600;margin-top:5px;}
+.ni-dot{width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:6px;flex-shrink:0;}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(10,10,15,0.6);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:5000;}
+.modal-ov.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--r-xl);padding:32px;width:580px;max-width:96vw;box-shadow:0 40px 100px rgba(0,0,0,0.25);animation:mIn .25s ease;}
+@keyframes mIn{from{transform:scale(0.9) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.m-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.m-title{font-family:var(--font-head);font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,var(--pink-dk),var(--blue-dk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.m-close{cursor:pointer;color:var(--slate);font-size:1.4rem;padding:4px 8px;border-radius:6px;transition:.15s;line-height:1;}
+.m-close:hover{color:var(--pink);background:var(--pink-pale);}
+
+/* ── ANALYTICS CALLOUT ── */
+.callout{background:linear-gradient(135deg,var(--pink-pale) 0%,var(--blue-pale) 50%,var(--green-pale) 100%);border:2px solid rgba(139,43,226,0.12);border-radius:var(--r-lg);padding:24px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;}
+.callout .big{font-family:var(--font-head);font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.callout .lbl{font-size:.8rem;color:var(--slate);margin-top:3px;font-weight:600;}
+.callout-stats{margin-left:auto;display:flex;gap:28px;text-align:center;flex-wrap:wrap;}
+.cs-val{font-family:var(--font-head);font-size:1.5rem;font-weight:900;margin-bottom:2px;}
+.cs-lbl{font-size:.72rem;color:var(--slate);font-weight:700;}
+
+/* ── PROFILE HERO ── */
+.prof-hero{background:linear-gradient(135deg,var(--pink-pale) 0%,var(--blue-pale) 60%,var(--green-pale) 100%);border:2px solid rgba(139,43,226,0.1);border-radius:var(--r-xl);padding:28px 32px;display:flex;align-items:center;gap:22px;margin-bottom:22px;flex-wrap:wrap;}
+.prof-av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--blue));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:900;font-size:2rem;color:var(--white);box-shadow:0 8px 24px rgba(255,45,120,0.3);flex-shrink:0;}
+.prof-name{font-family:var(--font-head);font-size:1.8rem;font-weight:900;color:var(--ink);}
+.prof-role{font-size:.9rem;font-weight:700;background:linear-gradient(135deg,var(--pink-dk),var(--blue-dk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:3px;}
+.prof-email{font-size:.84rem;color:var(--slate);margin-top:2px;}
+
+/* ── FILTER BAR ── */
+.fbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.fsearch{display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--fog);border-radius:var(--r-sm);padding:8px 13px;flex:1;min-width:180px;transition:.2s;}
+.fsearch:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,111,255,0.08);}
+.fsearch input{border:none;outline:none;font-family:var(--font-body);font-size:.85rem;color:var(--ink);width:100%;background:transparent;}
+.fsearch input::placeholder{color:var(--fog);}
+.fsel{background:var(--white);border:1.5px solid var(--fog);border-radius:var(--r-sm);padding:8px 13px;font-family:var(--font-body);font-size:.82rem;color:var(--ink);outline:none;cursor:pointer;transition:.2s;}
+.fsel:focus{border-color:var(--blue);}
+option{background:var(--white);}
+
+/* ── TOAST ── */
+#toasts{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:9px;pointer-events:none;}
+.toast{background:var(--white);border-radius:var(--r-md);padding:14px 18px;min-width:280px;max-width:350px;display:flex;align-items:flex-start;gap:11px;box-shadow:0 12px 40px rgba(0,0,0,0.15);border:1.5px solid var(--fog);animation:tIn .3s cubic-bezier(.175,.885,.32,1.275);pointer-events:all;position:relative;overflow:hidden;}
+.toast::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;}
+.toast.ok::before{background:linear-gradient(180deg,var(--green),var(--green-lt));}
+.toast.er::before{background:linear-gradient(180deg,var(--pink),var(--pink-lt));}
+.toast.inf::before{background:linear-gradient(180deg,var(--blue),var(--blue-lt));}
+.toast.warn::before{background:linear-gradient(180deg,var(--purple),var(--purple-lt));}
+@keyframes tIn{from{transform:translateX(40px) scale(0.92);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}
+.t-ico{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+.t-title{font-size:.87rem;font-weight:700;color:var(--ink);margin-bottom:2px;}
+.t-msg{font-size:.78rem;color:var(--slate);}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(139,43,226,0.2);border-radius:3px;}
+
+/* ── DIVIDER ── */
+.div-line{height:1.5px;background:linear-gradient(90deg,var(--pink-soft),var(--blue-soft),var(--green-soft));border-radius:2px;margin:16px 0;}
+
+/* ── CHIP ── */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:20px;font-size:.72rem;font-weight:700;}
+
+@media(max-width:1080px){.g4{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);}.main{margin-left:0;}.topbar{left:0;}.g2,.g3,.g4{grid-template-columns:1fr;}.fgrid{grid-template-columns:1fr;}.svc-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div>
+        <div class="auth-logo-mark">☀</div>
+        <div class="auth-brand-name">SolarServe<br>Pro</div>
+        <div class="auth-brand-sub">India's smartest solar & energy<br>service booking platform</div>
+      </div>
+      <div>
+        <div class="auth-feature"><div class="auth-feat-ico" style="background:rgba(255,45,120,0.2)">⚡</div><div class="auth-feat-text">Real-time booking & instant technician assignment</div></div>
+        <div class="auth-feature"><div class="auth-feat-ico" style="background:rgba(26,111,255,0.2)">📊</div><div class="auth-feat-text">Live analytics, revenue tracking in ₹ INR</div></div>
+        <div class="auth-feature"><div class="auth-feat-ico" style="background:rgba(0,200,150,0.2)">🔔</div><div class="auth-feat-text">Instant notifications & SMS updates</div></div>
+        <div class="auth-feature"><div class="auth-feat-ico" style="background:rgba(139,43,226,0.2)">⭐</div><div class="auth-feat-text">Customer reviews & quality assurance</div></div>
+        <div class="auth-feature"><div class="auth-feat-ico" style="background:rgba(255,167,0,0.2)">🛡</div><div class="auth-feat-text">NABCEP certified & fully insured technicians</div></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div style="font-family:var(--font-head);font-size:1.8rem;font-weight:900;color:var(--ink);margin-bottom:4px">Welcome 👋</div>
+      <div style="font-size:.85rem;color:var(--slate);margin-bottom:22px">Sign in to your SolarServe dashboard</div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="atab('login',this)">Sign In</div>
+        <div class="auth-tab" onclick="atab('reg',this)">Register</div>
+      </div>
+
+      <div id="lf">
+        <div class="auth-form">
+          <div class="fld"><label>Email Address</label><input id="le" type="email" value="admin@solarserve.in" placeholder="you@example.com"/></div>
+          <div class="fld"><label>Password</label><input id="lp" type="password" value="password" placeholder="••••••••"/></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.81rem;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--slate);font-weight:600;"><input type="checkbox" checked/> Remember me</label>
+            <span style="color:var(--blue);cursor:pointer;font-weight:700;">Forgot password?</span>
+          </div>
+        </div>
+        <button class="auth-btn" onclick="doLogin()">Sign In to Dashboard</button>
+        <div class="auth-hint">Demo: admin@solarserve.in / password · <span onclick="atab('reg',document.querySelectorAll('.auth-tab')[1])">Create account</span></div>
+      </div>
+
+      <div id="rf" style="display:none">
+        <div class="auth-form">
+          <div class="frow">
+            <div class="fld"><label>First Name</label><input id="rfn" placeholder="Arjun"/></div>
+            <div class="fld"><label>Last Name</label><input id="rln" placeholder="Sharma"/></div>
+          </div>
+          <div class="fld"><label>Email Address</label><input id="re" type="email" placeholder="you@example.com"/></div>
+          <div class="frow">
+            <div class="fld"><label>Mobile (India)</label><input id="rph" placeholder="+91 98765 43210"/></div>
+            <div class="fld"><label>Role</label><select id="rrl"><option>Customer</option><option>Technician</option><option>Admin</option><option>Manager</option></select></div>
+          </div>
+          <div class="fld"><label>Password</label><input type="password" placeholder="Min 8 characters"/></div>
+        </div>
+        <button class="auth-btn" onclick="doReg()">Create My Account</button>
+        <div class="auth-hint">Already registered? <span onclick="atab('login',document.querySelectorAll('.auth-tab')[0])">Sign in here</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="sb-logo-ico">☀</div>
+        <div class="sb-logo-text">
+          <div class="name">SolarServe</div>
+          <div class="tag">Pro Platform</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-sec">Overview</div>
+    <div class="nav-item active" onclick="go('dashboard',this)"><span class="nav-ico">⚡</span>Dashboard</div>
+    <div class="nav-item" onclick="go('analytics',this)"><span class="nav-ico">📊</span>Analytics</div>
+    <div class="nav-sec">Services</div>
+    <div class="nav-item" onclick="go('book',this)"><span class="nav-ico">➕</span>Book a Service</div>
+    <div class="nav-item" onclick="go('bookings',this)"><span class="nav-ico">📋</span>All Bookings <span class="nav-badge" id="p-cnt">3</span></div>
+    <div class="nav-item" onclick="go('schedule',this)"><span class="nav-ico">📅</span>Schedule</div>
+    <div class="nav-sec">People</div>
+    <div class="nav-item" onclick="go('technicians',this)"><span class="nav-ico">🔧</span>Technicians</div>
+    <div class="nav-item" onclick="go('customers',this)"><span class="nav-ico">👥</span>Customers</div>
+    <div class="nav-sec">Quality</div>
+    <div class="nav-item" onclick="go('reviews',this)"><span class="nav-ico">⭐</span>Reviews</div>
+    <div class="nav-item" onclick="go('notifications',this)"><span class="nav-ico">🔔</span>Notifications <span class="nav-badge" id="u-cnt">2</span></div>
+    <div class="nav-sec">Account</div>
+    <div class="nav-item" onclick="go('settings',this)"><span class="nav-ico">⚙</span>Settings</div>
+    <div class="nav-item" onclick="go('profile',this)"><span class="nav-ico">👤</span>My Profile</div>
+    <div class="sb-foot">
+      <div class="user-chip">
+        <div class="u-av" id="sb-av">A</div>
+        <div><div class="u-name" id="sb-nm">Admin</div><div class="u-role" id="sb-rl">Administrator</div></div>
+        <div class="u-out" onclick="logout()" title="Sign out">⏻</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-title" id="tb-title">Dashboard</div>
+    <div class="tb-right">
+      <div class="search-box">
+        <span style="color:var(--fog)">🔍</span>
+        <input type="text" placeholder="Search bookings, customers..." oninput="gSearch(this.value)"/>
+      </div>
+      <div class="icon-btn" onclick="go('notifications',null)">🔔<div class="notif-dot" id="nd"></div></div>
+      <button class="btn btn-primary" onclick="go('book',null)">➕ Book Service</button>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="pg on" id="pg-dashboard">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>Good morning, <span id="d-nm">Admin</span> 👋</h2><p>Your solar services command centre — all in ₹ INR</p></div>
+        <div class="pg-acts">
+          <button class="btn btn-ghost" onclick="exportRpt()">📥 Export Report</button>
+          <button class="btn btn-primary" onclick="go('book',null)">➕ New Booking</button>
+        </div>
+      </div>
+
+      <div class="g4 mb22">
+        <div class="stat"><div class="stat-stripe" style="background:linear-gradient(90deg,var(--pink),var(--blue))"></div><div class="stat-ico" style="background:var(--pink-pale)">🗓</div><div class="stat-lbl">Total Bookings</div><div class="stat-val" style="color:var(--pink-dk)">247</div><div class="stat-d up">↑ 12.4% this month</div><div class="stat-ghost">📋</div></div>
+        <div class="stat"><div class="stat-stripe" style="background:linear-gradient(90deg,var(--green),var(--blue))"></div><div class="stat-ico" style="background:var(--green-pale)">✅</div><div class="stat-lbl">Completed Today</div><div class="stat-val" style="color:var(--green-dk)">34</div><div class="stat-d up">↑ 8.2% vs yesterday</div><div class="stat-ghost">✅</div></div>
+        <div class="stat"><div class="stat-stripe" style="background:linear-gradient(90deg,var(--blue),var(--purple))"></div><div class="stat-ico" style="background:var(--blue-pale)">🔧</div><div class="stat-lbl">Active Technicians</div><div class="stat-val" style="color:var(--blue-dk)">18</div><div class="stat-d up">↑ 3 new this week</div><div class="stat-ghost">🔧</div></div>
+        <div class="stat"><div class="stat-stripe" style="background:linear-gradient(90deg,var(--purple),var(--pink))"></div><div class="stat-ico" style="background:var(--purple-pale)">⭐</div><div class="stat-lbl">Avg. Rating</div><div class="stat-val" style="color:var(--purple)">4.8</div><div class="stat-d neu">⭐ from 186 reviews</div><div class="stat-ghost">⭐</div></div>
+      </div>
+
+      <div class="g2 mb18">
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Recent Bookings</div><div class="card-sub">Latest service requests</div></div><button class="btn btn-ghost btn-sm" onclick="go('bookings',null)">View All →</button></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Amount (₹)</th><th>Status</th></tr></thead><tbody id="d-bktbl"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Weekly Performance</div><div class="card-sub">Bookings per day (last 7 days)</div></div></div>
+          <div class="card-body" style="padding-top:0"><div class="barchart" id="wchart"></div></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Service Distribution</div><div class="card-sub">Breakdown by type</div></div></div>
+          <div class="card-body" style="padding-top:0" id="sdist"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Today's Schedule</div><div class="card-sub">Live technician assignments</div></div><button class="btn btn-ghost btn-sm" onclick="go('schedule',null)">Full →</button></div>
+          <div class="card-body" style="padding-top:0"><div class="tl" id="d-tl"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS ── -->
+    <div class="pg" id="pg-analytics">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>Analytics & Reports</h2><p>Revenue, performance & business insights in ₹ INR</p></div>
+        <div class="pg-acts">
+          <select class="fsel" onchange="toast('inf','Period Updated','Analytics refreshed for selected range')"><option>Last 7 Days</option><option>Last 30 Days</option><option>Last 3 Months</option><option>Last Year</option></select>
+          <button class="btn btn-ghost" onclick="exportRpt()">📥 Export PDF</button>
+          <button class="btn btn-blue" onclick="toast('ok','Report Ready','Monthly summary report generated!')">📊 Summary Report</button>
+        </div>
+      </div>
+      <div class="callout">
+        <div><div class="big">₹12,84,500</div><div class="lbl">Total Revenue — Current Year</div></div>
+        <div class="callout-stats">
+          <div><div class="cs-val" style="color:var(--green-dk)">+23%</div><div class="cs-lbl">YoY Growth</div></div>
+          <div><div class="cs-val" style="color:var(--blue)">₹5,200</div><div class="cs-lbl">Avg Job Value</div></div>
+          <div><div class="cs-val" style="color:var(--pink-dk)">96%</div><div class="cs-lbl">Satisfaction</div></div>
+          <div><div class="cs-val" style="color:var(--purple)">4.2 days</div><div class="cs-lbl">Avg Lead Time</div></div>
+        </div>
+      </div>
+      <div class="g2 mb18">
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Monthly Bookings</div><div class="card-sub">Jan – Dec 2025</div></div></div>
+          <div class="card-body" style="padding-top:0"><div class="barchart" id="mchart" style="height:140px"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Revenue by Service (₹)</div><div class="card-sub">Top earning categories</div></div></div>
+          <div class="card-body" style="padding-top:0" id="rev-breakdown"></div>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">🏆 Top Performer</div></div>
+          <div class="card-body" id="top-tech"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">📊 Status Split</div></div>
+          <div class="card-body" id="st-split"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">👥 Customer Metrics</div></div>
+          <div class="card-body">
+            <div class="prow"><div class="phd"><span style="color:var(--slate)">Returning Customers</span><span style="font-weight:800">72%</span></div><div class="pb"><div class="pf" style="width:72%;background:linear-gradient(90deg,var(--green),var(--green-lt))"></div></div></div>
+            <div class="prow"><div class="phd"><span style="color:var(--slate)">First-time Customers</span><span style="font-weight:800">28%</span></div><div class="pb"><div class="pf" style="width:28%;background:linear-gradient(90deg,var(--blue),var(--blue-lt))"></div></div></div>
+            <div class="prow"><div class="phd"><span style="color:var(--slate)">Cancellation Rate</span><span style="font-weight:800;color:var(--pink-dk)">4.2%</span></div><div class="pb"><div class="pf" style="width:4.2%;background:linear-gradient(90deg,var(--pink),var(--pink-lt))"></div></div></div>
+            <div class="prow"><div class="phd"><span style="color:var(--slate)">On-time Completion</span><span style="font-weight:800;color:var(--green-dk)">91%</span></div><div class="pb"><div class="pf" style="width:91%;background:linear-gradient(90deg,var(--green-dk),var(--green))"></div></div></div>
+            <div class="prow"><div class="phd"><span style="color:var(--slate)">5-Star Reviews</span><span style="font-weight:800;color:#B36F00">68%</span></div><div class="pb"><div class="pf" style="width:68%;background:linear-gradient(90deg,#FF9F00,#FFB800)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BOOK SERVICE ── -->
+    <div class="pg" id="pg-book">
+      <div class="pg-header"><div class="pg-hd"><h2>Book a Service</h2><p>Schedule your solar & energy service — pricing in ₹ INR</p></div></div>
+      <div class="g2" style="gap:24px;align-items:start">
+        <div>
+          <div class="card mb18">
+            <div class="card-hdr"><div class="card-title">Select Service Type</div></div>
+            <div class="card-body" style="padding-top:0"><div class="svc-grid" id="svc-cards"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Booking Details</div></div>
+            <div class="card-body" style="padding-top:0">
+              <div class="fsec">
+                <div class="fsec-title"><span class="bar"></span>Personal Information</div>
+                <div class="fgrid">
+                  <div class="ff"><label>Full Name *</label><input id="bkn" placeholder="Arjun Sharma"/></div>
+                  <div class="ff"><label>Mobile (India) *</label><input id="bkph" placeholder="+91 98765 43210"/></div>
+                  <div class="ff full"><label>Email Address</label><input id="bkem" type="email" placeholder="arjun@example.com"/></div>
+                </div>
+              </div>
+              <div class="fsec">
+                <div class="fsec-title"><span class="bar"></span>Schedule & Location</div>
+                <div class="fgrid">
+                  <div class="ff"><label>Preferred Date *</label><input id="bkd" type="date"/></div>
+                  <div class="ff"><label>Time Slot *</label><select id="bkt"><option value="">Choose slot</option><option>8:00 AM – 10:00 AM</option><option>10:00 AM – 12:00 PM</option><option>12:00 PM – 2:00 PM</option><option>2:00 PM – 4:00 PM</option><option>4:00 PM – 6:00 PM</option></select></div>
+                  <div class="ff full"><label>Service Address *</label><input id="bka" placeholder="Plot 12, Sector 5, Noida, UP – 201301"/></div>
+                  <div class="ff full"><label>City / State</label><input id="bkct" placeholder="Noida, Uttar Pradesh"/></div>
+                </div>
+              </div>
+              <div class="fsec">
+                <div class="fsec-title"><span class="bar"></span>Assignment & Preferences</div>
+                <div class="fgrid">
+                  <div class="ff"><label>Assign Technician</label><select id="bktech"><option value="">Auto-assign (Best Available)</option><option>Arjun Mehta — Installation Expert</option><option>Priya Singh — Maintenance Specialist</option><option>Rohit Patel — Battery Systems</option><option>Meera Nair — Electrical & Wiring</option><option>Vikram Rao — Inspections</option><option>Sunita Verma — Panel Installation</option></select></div>
+                  <div class="ff"><label>Priority Level</label><select id="bkpr"><option>Normal</option><option>High Priority</option><option>Urgent / Emergency</option></select></div>
+                  <div class="ff"><label>System Size</label><select id="bksz"><option value="">Select size</option><option>Small (1-5 panels)</option><option>Medium (6-15 panels)</option><option>Large (16-30 panels)</option><option>Commercial (30+ panels)</option></select></div>
+                  <div class="ff"><label>Payment Mode</label><select id="bkpay"><option>UPI / GPay / PhonePe</option><option>Net Banking</option><option>Credit / Debit Card</option><option>Cash on Service</option><option>EMI</option></select></div>
+                  <div class="ff full"><label>Additional Notes</label><textarea id="bkno" placeholder="Describe any issues, access instructions, or special requirements..."></textarea></div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" style="flex:1;padding:12px" onclick="submitBk()">✓ Confirm Booking</button>
+                <button class="btn btn-ghost" onclick="clearBk()">✕ Clear Form</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="summary">
+            <div id="sum-content"><div style="text-align:center;padding:28px 0;color:var(--slate)"><div style="font-size:2.5rem;margin-bottom:12px;opacity:.35">☀</div><div style="font-size:.87rem;font-weight:600">Select a service type to see pricing & details</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ALL BOOKINGS ── -->
+    <div class="pg" id="pg-bookings">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>All Bookings</h2><p>Manage and track all service requests — amounts in ₹ INR</p></div>
+        <div class="pg-acts">
+          <button class="btn btn-ghost" onclick="exportRpt()">📥 Export</button>
+          <button class="btn btn-green" onclick="go('book',null)">➕ New Booking</button>
+        </div>
+      </div>
+      <div class="fbar">
+        <div class="fsearch"><span style="color:var(--fog)">🔍</span><input type="text" placeholder="Search customer, ID, service..." oninput="searchBks(this.value)"/></div>
+        <select class="fsel" id="sf-st" onchange="filterBks()"><option value="all">All Status</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in-progress">In Progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+        <select class="fsel" id="sf-sv" onchange="filterBks()"><option value="all">All Services</option><option value="installation">Installation</option><option value="maintenance">Maintenance</option><option value="repair">Repair</option><option value="battery">Battery</option><option value="inspection">Inspection</option></select>
+        <select class="fsel" id="sf-tc" onchange="filterBks()"><option value="all">All Technicians</option><option>Arjun Mehta</option><option>Priya Singh</option><option>Rohit Patel</option><option>Meera Nair</option><option>Vikram Rao</option></select>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Booking ID</th><th>Customer</th><th>Service</th><th>Technician</th><th>Date & Time</th><th>Amount (₹)</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="bk-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="bk-pg" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.81rem;color:var(--slate);padding:0 4px;"></div>
+    </div>
+
+    <!-- ── SCHEDULE ── -->
+    <div class="pg" id="pg-schedule">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>Service Schedule</h2><p>Daily technician calendar & assignments</p></div>
+        <div class="pg-acts">
+          <button class="btn btn-ghost" onclick="chDay(-1)">← Prev Day</button>
+          <div style="font-family:var(--font-head);font-weight:700;padding:8px 16px;background:var(--white);border-radius:var(--r-sm);border:1.5px solid rgba(139,43,226,0.12);font-size:.92rem;color:var(--ink)" id="sched-dt"></div>
+          <button class="btn btn-ghost" onclick="chDay(1)">Next Day →</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-body" id="sched-body"></div></div>
+    </div>
+
+    <!-- ── TECHNICIANS ── -->
+    <div class="pg" id="pg-technicians">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>Technicians</h2><p>Certified solar service team management</p></div>
+        <div class="pg-acts">
+          <button class="btn btn-ghost">🔍 Filter Team</button>
+          <button class="btn btn-primary" onclick="openM('m-addtech')">➕ Add Technician</button>
+        </div>
+      </div>
+      <div class="g3" id="tech-grid"></div>
+    </div>
+
+    <!-- ── CUSTOMERS ── -->
+    <div class="pg" id="pg-customers">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>Customers</h2><p>Registered customer accounts</p></div>
+        <div class="pg-acts">
+          <button class="btn btn-ghost" onclick="exportRpt()">📥 Export</button>
+          <button class="btn btn-primary" onclick="openM('m-addcust')">➕ Add Customer</button>
+        </div>
+      </div>
+      <div class="fbar">
+        <div class="fsearch"><span style="color:var(--fog)">🔍</span><input type="text" placeholder="Search customers..." oninput="searchCusts(this.value)"/></div>
+        <select class="fsel" onchange="filtCusts(this.value)"><option value="all">All Customers</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      </div>
+      <div class="card">
+        <table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>City</th><th>Bookings</th><th>Total Spent (₹)</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="cust-tbl"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── REVIEWS ── -->
+    <div class="pg" id="pg-reviews">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>Reviews & Feedback</h2><p>Customer satisfaction & quality tracking</p></div>
+        <div class="pg-acts">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 16px;background:linear-gradient(135deg,rgba(255,184,0,0.1),rgba(255,45,120,0.05));border:1.5px solid rgba(255,184,0,0.2);border-radius:var(--r-sm);">
+            <span style="font-size:1.1rem">⭐</span>
+            <span style="font-family:var(--font-head);font-weight:900;font-size:1.1rem;color:#B36F00">4.8</span>
+            <span style="font-size:.77rem;color:var(--slate);font-weight:600">avg rating</span>
+          </div>
+        </div>
+      </div>
+      <div class="g2" style="gap:22px;align-items:start">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Submit a Review</div></div>
+          <div class="card-body" style="padding-top:0">
+            <div class="fgrid">
+              <div class="ff"><label>Your Name</label><input id="rvn" placeholder="Arjun Sharma"/></div>
+              <div class="ff"><label>Booking ID</label><input id="rvb" placeholder="e.g. BK-001"/></div>
+              <div class="ff"><label>Technician</label><select id="rvt"><option>Arjun Mehta</option><option>Priya Singh</option><option>Rohit Patel</option><option>Meera Nair</option><option>Vikram Rao</option><option>Sunita Verma</option></select></div>
+              <div class="ff"><label>Service Type</label><select id="rvs"><option>Solar Panel Installation</option><option>Maintenance & Cleaning</option><option>Repair Service</option><option>Battery Replacement</option><option>System Inspection</option><option>General Service</option></select></div>
+              <div class="ff full"><label>Overall Rating *</label><div class="stars-in" id="star-in"><span class="s-inp" onclick="setRat(1)">★</span><span class="s-inp" onclick="setRat(2)">★</span><span class="s-inp" onclick="setRat(3)">★</span><span class="s-inp" onclick="setRat(4)">★</span><span class="s-inp" onclick="setRat(5)">★</span></div></div>
+              <div class="ff full"><label>Your Feedback *</label><textarea id="rvc" placeholder="Share your experience..."></textarea></div>
+              <div class="ff"><label>Would Recommend?</label><select id="rvrec"><option>Yes, definitely!</option><option>Yes, probably</option><option>Not sure</option><option>No</option></select></div>
+              <div class="ff"><label>Response Time</label><select><option>Excellent</option><option>Good</option><option>Average</option><option>Poor</option></select></div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px" onclick="submitRv()">📨 Submit Review</button>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div style="font-family:var(--font-head);font-weight:700;font-size:1rem">Reviews (<span id="rv-cnt">3</span>)</div>
+            <select class="fsel" onchange="sortRvs(this.value)"><option value="new">Newest First</option><option value="hi">Highest Rated</option><option value="lo">Lowest Rated</option></select>
+          </div>
+          <div id="rv-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div class="pg" id="pg-notifications">
+      <div class="pg-header">
+        <div class="pg-hd"><h2>Notifications</h2><p>System alerts, updates & reminders</p></div>
+        <div class="pg-acts">
+          <button class="btn btn-ghost" onclick="markAllR()">✓ Mark All Read</button>
+          <button class="btn btn-danger" onclick="clearAllN()">🗑 Clear All</button>
+        </div>
+      </div>
+      <div class="g2" style="gap:18px;align-items:start">
+        <div class="card"><div id="notif-list"></div></div>
+        <div>
+          <div class="card mb18">
+            <div class="card-hdr"><div class="card-title">Quick Actions</div></div>
+            <div class="card-body" style="padding-top:0;display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-ghost" style="justify-content:flex-start;gap:12px" onclick="toast('inf','SMS Dispatched','Test SMS sent to all active customers!')">📱 Send Test SMS Blast</button>
+              <button class="btn btn-ghost" style="justify-content:flex-start;gap:12px" onclick="toast('ok','Email Sent','Test email dispatched via SMTP!')">📧 Send Test Email</button>
+              <button class="btn btn-ghost" style="justify-content:flex-start;gap:12px" onclick="addN('📋','Maintenance Reminder Sent','Upcoming maintenance reminders sent to 12 customers','Just now','reminder')">📢 Broadcast Reminder</button>
+              <button class="btn btn-ghost" style="justify-content:flex-start;gap:12px" onclick="addN('⭐','Review Request Sent','Review request emails dispatched to recent customers','Just now','review')">⭐ Request Reviews</button>
+              <button class="btn btn-ghost" style="justify-content:flex-start;gap:12px" onclick="addN('💰','Payment Reminder','Payment reminder sent for 3 pending invoices','Just now','payment')">💰 Payment Reminders</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Notification Settings</div></div>
+            <div class="card-body" style="padding-top:0">
+              <div style="display:flex;flex-direction:column;gap:12px;font-size:.85rem">
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;"><span>New Booking Alerts</span><input type="checkbox" checked/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;"><span>Status Change Updates</span><input type="checkbox" checked/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;"><span>Review Notifications</span><input type="checkbox" checked/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;"><span>Payment Alerts</span><input type="checkbox" checked/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;"><span>Daily Summary Email</span><input type="checkbox"/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;"><span>WhatsApp Notifications</span><input type="checkbox" checked/></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="pg" id="pg-settings">
+      <div class="pg-header"><div class="pg-hd"><h2>Settings</h2><p>System configuration & preferences</p></div></div>
+      <div class="g2" style="gap:18px;align-items:start">
+        <div>
+          <div class="card mb18">
+            <div class="card-hdr"><div class="card-title">Company Information</div></div>
+            <div class="card-body" style="padding-top:0">
+              <div class="fgrid">
+                <div class="ff full"><label>Company Name</label><input value="SolarServe Technologies Pvt. Ltd."/></div>
+                <div class="ff full"><label>Business Email</label><input value="admin@solarserve.in"/></div>
+                <div class="ff"><label>Phone</label><input value="+91 1800 SOLAR01"/></div>
+                <div class="ff"><label>GST Number</label><input value="27AABCS1429B1Z1"/></div>
+                <div class="ff"><label>Currency</label><input value="₹ INR (Indian Rupee)" readonly/></div>
+                <div class="ff"><label>Timezone</label><select><option>UTC+5:30 (IST — India)</option><option>UTC+0 (GMT)</option><option>UTC-5 (EST)</option></select></div>
+                <div class="ff full"><label>Registered Address</label><textarea style="min-height:60px">Plot 42, Sector 18, Noida, Uttar Pradesh – 201301, India</textarea></div>
+              </div>
+              <button class="btn btn-primary" style="margin-top:14px" onclick="toast('ok','Saved!','Company settings updated successfully')">Save Settings</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Booking Configuration</div></div>
+            <div class="card-body" style="padding-top:0">
+              <div class="fgrid">
+                <div class="ff"><label>Advance Booking (days)</label><input value="30" type="number"/></div>
+                <div class="ff"><label>Max Daily Bookings</label><input value="20" type="number"/></div>
+                <div class="ff"><label>Service Hours Start</label><input value="08:00" type="time"/></div>
+                <div class="ff"><label>Service Hours End</label><input value="18:00" type="time"/></div>
+                <div class="ff full"><label>Default Payment Currency</label><input value="INR (₹ Indian Rupee)" readonly style="background:var(--green-pale);color:var(--green-dk);font-weight:700;border-color:rgba(0,200,150,0.3)"/></div>
+              </div>
+              <button class="btn btn-blue" style="margin-top:14px" onclick="toast('ok','Config Saved','Booking configuration updated!')">Update Config</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card mb18">
+            <div class="card-hdr"><div class="card-title">Service Pricing (₹ INR)</div></div>
+            <div class="card-body" style="padding-top:0">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);border-radius:var(--r-sm);border:1.5px solid rgba(139,43,226,0.07)">
+                  <span style="font-size:.85rem;font-weight:600">🔆 Solar Installation</span>
+                  <span style="font-family:var(--font-head);font-weight:900;color:var(--green-dk)">₹95,000+</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);border-radius:var(--r-sm);border:1.5px solid rgba(139,43,226,0.07)">
+                  <span style="font-size:.85rem;font-weight:600">🧹 Maintenance & Cleaning</span>
+                  <span style="font-family:var(--font-head);font-weight:900;color:var(--green-dk)">₹1,200+</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);border-radius:var(--r-sm);border:1.5px solid rgba(139,43,226,0.07)">
+                  <span style="font-size:.85rem;font-weight:600">🔩 Repair Service</span>
+                  <span style="font-family:var(--font-head);font-weight:900;color:var(--green-dk)">₹1,800+</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);border-radius:var(--r-sm);border:1.5px solid rgba(139,43,226,0.07)">
+                  <span style="font-size:.85rem;font-weight:600">🔋 Battery Replacement</span>
+                  <span style="font-family:var(--font-head);font-weight:900;color:var(--green-dk)">₹32,000+</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);border-radius:var(--r-sm);border:1.5px solid rgba(139,43,226,0.07)">
+                  <span style="font-size:.85rem;font-weight:600">🔍 System Inspection</span>
+                  <span style="font-family:var(--font-head);font-weight:900;color:var(--green-dk)">₹800+</span>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="toast('inf','Edit Pricing','Pricing editor coming soon!')">✏ Edit Pricing</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><div class="card-title">Appearance</div></div>
+            <div class="card-body" style="padding-top:0">
+              <div style="display:flex;flex-direction:column;gap:12px;font-size:.85rem;font-weight:600">
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>Light / White Theme</span><input type="checkbox" checked/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>Compact Sidebar</span><input type="checkbox"/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>Animated Backgrounds</span><input type="checkbox" checked/></label>
+                <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>INR Symbol (₹) Always Visible</span><input type="checkbox" checked/></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="pg" id="pg-profile">
+      <div class="pg-header"><div class="pg-hd"><h2>My Profile</h2><p>Manage your account & preferences</p></div></div>
+      <div class="prof-hero">
+        <div class="prof-av" id="pr-av">A</div>
+        <div>
+          <div class="prof-name" id="pr-nm">Admin User</div>
+          <div class="prof-role" id="pr-rl">Administrator</div>
+          <div class="prof-email" id="pr-em">admin@solarserve.in</div>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <span class="badge b-active">● Active Account</span>
+            <span style="font-size:.77rem;color:var(--slate);font-weight:600">Member since Jan 2024</span>
+          </div>
+        </div>
+        <div style="margin-left:auto"><button class="btn btn-ghost" onclick="toast('inf','Photo Upload','Feature coming soon!')">📷 Change Photo</button></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Personal Information</div></div>
+          <div class="card-body" style="padding-top:0">
+            <div class="fgrid">
+              <div class="ff"><label>First Name</label><input id="pf-fn" value="Admin"/></div>
+              <div class="ff"><label>Last Name</label><input id="pf-ln" value="User"/></div>
+              <div class="ff full"><label>Email Address</label><input id="pf-em" value="admin@solarserve.in"/></div>
+              <div class="ff"><label>Mobile (India)</label><input value="+91 98765 00001"/></div>
+              <div class="ff"><label>Role</label><input value="Administrator" readonly style="background:var(--blue-pale);color:var(--blue-dk);font-weight:700"/></div>
+              <div class="ff full"><label>Location</label><input value="Noida, Uttar Pradesh, India"/></div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:14px" onclick="saveProf()">Save Changes</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Change Password</div></div>
+          <div class="card-body" style="padding-top:0">
+            <div class="fgrid">
+              <div class="ff full"><label>Current Password</label><input type="password" placeholder="••••••••"/></div>
+              <div class="ff full"><label>New Password</label><input type="password" placeholder="Min 8 characters"/></div>
+              <div class="ff full"><label>Confirm New Password</label><input type="password" placeholder="••••••••"/></div>
+            </div>
+            <button class="btn btn-blue" style="margin-top:14px" onclick="toast('ok','Password Updated','Your password has been changed!')">Update Password</button>
+          </div>
+          <div class="div-line" style="margin:0 22px"></div>
+          <div class="card-hdr" style="padding-top:16px"><div class="card-title">Account Security</div></div>
+          <div class="card-body" style="padding-top:0">
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:.84rem;font-weight:600">
+              <label style="display:flex;justify-content:space-between;cursor:pointer"><span>Two-Factor Authentication</span><input type="checkbox"/></label>
+              <label style="display:flex;justify-content:space-between;cursor:pointer"><span>Login Notifications</span><input type="checkbox" checked/></label>
+              <label style="display:flex;justify-content:space-between;cursor:pointer"><span>Session Timeout (30 min)</span><input type="checkbox" checked/></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── MODALS ── -->
+<div class="modal-ov" id="m-addtech">
+  <div class="modal">
+    <div class="m-hdr"><div class="m-title">Add New Technician</div><span class="m-close" onclick="closeM('m-addtech')">✕</span></div>
+    <div class="fgrid">
+      <div class="ff"><label>Full Name *</label><input id="nt-n" placeholder="Arjun Mehta"/></div>
+      <div class="ff"><label>Specialization *</label><select id="nt-sp"><option>Installation Expert</option><option>Maintenance Specialist</option><option>Battery Systems</option><option>Electrical & Wiring</option><option>Inspections</option><option>General</option></select></div>
+      <div class="ff"><label>Mobile (India) *</label><input id="nt-ph" placeholder="+91 98765 43210"/></div>
+      <div class="ff"><label>Email</label><input id="nt-em" type="email" placeholder="tech@solarserve.in"/></div>
+      <div class="ff"><label>Experience (years)</label><input id="nt-ex" type="number" value="1" min="0"/></div>
+      <div class="ff"><label>Certification</label><select id="nt-ct"><option>NABCEP Certified</option><option>OSHA Certified</option><option>BIS Licensed</option><option>State Licensed</option><option>In Training</option></select></div>
+      <div class="ff full"><label>City / Location</label><input id="nt-loc" placeholder="Noida, Uttar Pradesh"/></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="addTech()">Add Technician</button>
+      <button class="btn btn-ghost" onclick="closeM('m-addtech')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-addcust">
+  <div class="modal">
+    <div class="m-hdr"><div class="m-title">Add New Customer</div><span class="m-close" onclick="closeM('m-addcust')">✕</span></div>
+    <div class="fgrid">
+      <div class="ff"><label>Full Name *</label><input id="nc-n" placeholder="Rahul Gupta"/></div>
+      <div class="ff"><label>Email *</label><input id="nc-em" type="email" placeholder="rahul@example.com"/></div>
+      <div class="ff"><label>Mobile (India)</label><input id="nc-ph" placeholder="+91 99999 00000"/></div>
+      <div class="ff"><label>City / State</label><input id="nc-loc" placeholder="Mumbai, Maharashtra"/></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="addCust()">Add Customer</button>
+      <button class="btn btn-ghost" onclick="closeM('m-addcust')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-bkdetail">
+  <div class="modal" style="width:620px">
+    <div class="m-hdr"><div class="m-title" id="m-bk-t">Booking Details</div><span class="m-close" onclick="closeM('m-bkdetail')">✕</span></div>
+    <div id="m-bk-c"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+// ═══════════════════ DATA ═══════════════════
+const SVCS=[
+  {id:'installation',ico:'🔆',nm:'Solar Panel Installation',ds:'Full system design, setup & grid connection',price:'₹95,000+',raw:95000,dur:'6–8 hours',war:'5 years'},
+  {id:'maintenance',ico:'🧹',nm:'Maintenance & Cleaning',ds:'Panel cleaning, performance check & optimisation',price:'₹1,200+',raw:1200,dur:'2–3 hours',war:'6 months'},
+  {id:'repair',ico:'🔩',nm:'Repair Service',ds:'Fault diagnosis, component replacement & testing',price:'₹1,800+',raw:1800,dur:'3–5 hours',war:'1 year'},
+  {id:'battery',ico:'🔋',nm:'Battery Replacement',ds:'Energy storage upgrade, swap & capacity testing',price:'₹32,000+',raw:32000,dur:'4–6 hours',war:'3 years'},
+  {id:'inspection',ico:'🔍',nm:'System Inspection',ds:'Comprehensive performance audit & health report',price:'₹800+',raw:800,dur:'2 hours',war:'Report only'},
+  {id:'general',ico:'⚙',nm:'General Service',ds:'Custom energy work, consultation & advisory',price:'Custom Quote',raw:0,dur:'Varies',war:'Varies'},
+];
+
+let BKS=[
+  {id:'BK-001',cu:'Arjun Sharma',em:'arjun@example.com',sv:'Solar Panel Installation',sid:'installation',tc:'Arjun Mehta',dt:'2025-03-28',tm:'9:00 AM – 10:00 AM',addr:'42 Sector 5, Noida, UP',pr:'Normal',st:'confirmed',amt:95000,notes:'New 20-panel rooftop array',city:'Noida, UP'},
+  {id:'BK-002',cu:'Priya Kapoor',em:'priya@example.com',sv:'Maintenance & Cleaning',sid:'maintenance',tc:'Priya Singh',dt:'2025-03-27',tm:'10:00 AM – 12:00 PM',addr:'17 MG Road, Pune, MH',pr:'Normal',st:'completed',amt:1500,notes:'Annual maintenance visit',city:'Pune, MH'},
+  {id:'BK-003',cu:'Rahul Gupta',em:'rahul@example.com',sv:'Repair Service',sid:'repair',tc:'Rohit Patel',dt:'2025-03-29',tm:'2:00 PM – 4:00 PM',addr:'88 Koramangala, Bengaluru, KA',pr:'High Priority',st:'pending',amt:2200,notes:'Inverter failure after storm',city:'Bengaluru, KA'},
+  {id:'BK-004',cu:'Neha Verma',em:'neha@example.com',sv:'Battery Replacement',sid:'battery',tc:'Meera Nair',dt:'2025-03-30',tm:'8:00 AM – 10:00 AM',addr:'5 Anna Nagar, Chennai, TN',pr:'Normal',st:'pending',amt:35000,notes:'Upgrade to 15kWh Lithium',city:'Chennai, TN'},
+  {id:'BK-005',cu:'Vikram Singh',em:'vikram@example.com',sv:'System Inspection',sid:'inspection',tc:'Vikram Rao',dt:'2025-03-26',tm:'12:00 PM – 2:00 PM',addr:'99 Banjara Hills, Hyderabad, TG',pr:'Normal',st:'completed',amt:900,notes:'Pre-sale inspection required',city:'Hyderabad, TG'},
+  {id:'BK-006',cu:'Sunita Reddy',em:'sunita@example.com',sv:'Solar Panel Installation',sid:'installation',tc:'Arjun Mehta',dt:'2025-04-01',tm:'9:00 AM – 10:00 AM',addr:'201 Whitefield, Bengaluru, KA',pr:'Normal',st:'confirmed',amt:185000,notes:'Commercial rooftop – 40 panels',city:'Bengaluru, KA'},
+  {id:'BK-007',cu:'Deepak Joshi',em:'deepak@example.com',sv:'Repair Service',sid:'repair',tc:'Sunita Verma',dt:'2025-04-02',tm:'10:00 AM – 12:00 PM',addr:'33 Aundh, Pune, MH',pr:'Urgent / Emergency',st:'pending',amt:3500,notes:'Complete system outage – urgent',city:'Pune, MH'},
+  {id:'BK-008',cu:'Kavitha Nair',em:'kavitha@example.com',sv:'Maintenance & Cleaning',sid:'maintenance',tc:'Priya Singh',dt:'2025-04-03',tm:'2:00 PM – 4:00 PM',addr:'77 Malviya Nagar, Jaipur, RJ',pr:'Normal',st:'confirmed',amt:1800,notes:'Quarterly maintenance',city:'Jaipur, RJ'},
+];
+
+let TECHS=[
+  {nm:'Arjun Mehta',sp:'Installation Expert',rt:4.9,jbs:312,ph:'+91 98765 43210',em:'arjun@solarserve.in',skills:['Installation','Wiring','Design'],st:'available',exp:'8 yrs',cert:'NABCEP',co:'#FF2D78',ico:'👨‍🔧'},
+  {nm:'Priya Singh',sp:'Maintenance & Diagnostics',rt:4.8,jbs:289,ph:'+91 98765 43211',em:'priya@solarserve.in',skills:['Maintenance','Diagnostics','Cleaning'],st:'on-job',exp:'6 yrs',cert:'OSHA',co:'#1A6FFF',ico:'👩‍🔧'},
+  {nm:'Rohit Patel',sp:'Battery Systems Specialist',rt:4.7,jbs:201,ph:'+91 98765 43212',em:'rohit@solarserve.in',skills:['Battery','Storage','Testing'],st:'available',exp:'5 yrs',cert:'BIS',co:'#00C896',ico:'👨‍💻'},
+  {nm:'Meera Nair',sp:'Electrical & Wiring Expert',rt:4.9,jbs:178,ph:'+91 98765 43213',em:'meera@solarserve.in',skills:['Electrical','Wiring','Safety'],st:'on-job',exp:'7 yrs',cert:'NABCEP',co:'#8B2BE2',ico:'👩🏽‍🔧'},
+  {nm:'Vikram Rao',sp:'System Inspection Specialist',rt:4.6,jbs:154,ph:'+91 98765 43214',em:'vikram@solarserve.in',skills:['Inspection','Audit','Reports'],st:'available',exp:'4 yrs',cert:'OSHA',co:'#FF6B00',ico:'🔍'},
+  {nm:'Sunita Verma',sp:'Panel Installation Expert',rt:4.8,jbs:130,ph:'+91 98765 43215',em:'sunita@solarserve.in',skills:['Installation','Panels','Mounting'],st:'available',exp:'3 yrs',cert:'State',co:'#06B6D4',ico:'👩🏿‍🔧'},
+];
+
+let CUSTS=[
+  {nm:'Arjun Sharma',em:'arjun@example.com',ph:'+91 98765 43210',city:'Noida, UP',bks:3,spent:98700,jn:'Jan 2025',st:'active'},
+  {nm:'Priya Kapoor',em:'priya@example.com',ph:'+91 98765 43211',city:'Pune, MH',bks:7,spent:42000,jn:'Nov 2024',st:'active'},
+  {nm:'Rahul Gupta',em:'rahul@example.com',ph:'+91 98765 43212',city:'Bengaluru, KA',bks:2,spent:9500,jn:'Feb 2025',st:'active'},
+  {nm:'Neha Verma',em:'neha@example.com',ph:'+91 98765 43213',city:'Chennai, TN',bks:1,spent:35000,jn:'Mar 2025',st:'active'},
+  {nm:'Vikram Singh',em:'vikram@example.com',ph:'+91 98765 43214',city:'Hyderabad, TG',bks:5,spent:18500,jn:'Dec 2024',st:'inactive'},
+  {nm:'Sunita Reddy',em:'sunita@example.com',ph:'+91 98765 43215',city:'Bengaluru, KA',bks:4,spent:250000,jn:'Oct 2024',st:'active'},
+  {nm:'Deepak Joshi',em:'deepak@example.com',ph:'+91 98765 43216',city:'Pune, MH',bks:1,spent:3500,jn:'Mar 2025',st:'active'},
+  {nm:'Kavitha Nair',em:'kavitha@example.com',ph:'+91 98765 43217',city:'Jaipur, RJ',bks:3,spent:11000,jn:'Jan 2025',st:'active'},
+];
+
+let RVS=[
+  {nm:'Arjun Sharma',tc:'Arjun Mehta',sv:'Solar Panel Installation',rt:5,cm:'Absolutely outstanding! Arjun and his team installed our 20-panel system in a single day. Professional, clean work with excellent communication throughout. Highly recommend!',dt:'2025-03-25',ver:true},
+  {nm:'Priya Kapoor',tc:'Priya Singh',sv:'Maintenance & Cleaning',rt:5,cm:'Priya was incredibly thorough. She cleaned all 12 panels, ran full diagnostics, and our system efficiency jumped from 84% back to 98%. Worth every rupee!',dt:'2025-03-24',ver:true},
+  {nm:'Vikram Singh',tc:'Vikram Rao',sv:'System Inspection',rt:4,cm:'Very detailed inspection report with clear recommendations in Hindi and English. Vikram identified a wiring issue we weren\'t even aware of. Professional and punctual.',dt:'2025-03-22',ver:true},
+];
+
+let NOTIFS=[
+  {id:1,ico:'📋',ti:'New Booking — BK-007',mg:'Deepak Joshi booked Emergency Repair for April 2nd',tm:'5 min ago',tp:'booking',ur:true},
+  {id:2,ico:'✅',ti:'Service Completed',mg:'Vikram Singh\'s System Inspection (BK-005) completed by Vikram Rao',tm:'1 hr ago',tp:'success',ur:true},
+  {id:3,ico:'⭐',ti:'New 5-Star Review',mg:'Priya Kapoor left a glowing 5-star review for Priya Singh',tm:'2 hrs ago',tp:'review',ur:false},
+  {id:4,ico:'💰',ti:'Payment Received',mg:'₹95,000 received from Arjun Sharma for BK-001 via UPI',tm:'3 hrs ago',tp:'payment',ur:false},
+  {id:5,ico:'🔔',ti:'Appointment Reminder',mg:'Arjun Sharma\'s installation is tomorrow at 9:00 AM',tm:'Yesterday',tp:'reminder',ur:false},
+  {id:6,ico:'⚠',ti:'Urgent Booking Flagged',mg:'BK-007 marked URGENT — immediate dispatch required',tm:'Yesterday',tp:'warning',ur:false},
+];
+
+let curUser=null,selSvc=null,selRat=0,dayOff=0;
+
+// ═══ FORMAT INR ═══
+function inr(n){return'₹'+n.toLocaleString('en-IN');}
+
+// ═══ AUTH ═══
+function atab(t,el){
+  document.querySelectorAll('.auth-tab').forEach(x=>x.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('lf').style.display=t==='login'?'block':'none';
+  document.getElementById('rf').style.display=t==='reg'?'block':'none';
+}
+async function doLogin() {
+  const email = document.getElementById("le").value;
+  const password = document.getElementById("lp").value;
+
+  const res = await fetch("/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ email, password })
+  });
+
+  if (res.ok) {
+    const data = await res.json();
+
+    if (data.success) {
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+    }
+  } else {
+    alert("Invalid login");
+  }
+}
+function doReg(){
+  const fn=document.getElementById('rfn').value,ln=document.getElementById('rln').value,e=document.getElementById('re').value;
+  if(!fn||!e){toast('er','Missing Info','Fill in required fields.');return;}
+  curUser={nm:fn+' '+ln,em:e,role:document.getElementById('rrl').value,ini:fn[0].toUpperCase()+(ln[0]||'').toUpperCase()};
+  CUSTS.unshift({nm:curUser.nm,em:e,ph:document.getElementById('rph').value||'—',city:'—',bks:0,spent:0,jn:'Mar 2025',st:'active'});
+  boot();
+}
+function boot(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('sb-av').textContent=curUser.ini||curUser.nm[0];
+  document.getElementById('sb-nm').textContent=curUser.nm;
+  document.getElementById('sb-rl').textContent=curUser.role;
+  document.getElementById('d-nm').textContent=curUser.nm.split(' ')[0];
+  document.getElementById('pr-av').textContent=curUser.ini||curUser.nm[0];
+  document.getElementById('pr-nm').textContent=curUser.nm;
+  document.getElementById('pr-rl').textContent=curUser.role;
+  document.getElementById('pr-em').textContent=curUser.em;
+  document.getElementById('pf-fn').value=curUser.nm.split(' ')[0];
+  document.getElementById('pf-ln').value=curUser.nm.split(' ').slice(1).join(' ')||'';
+  document.getElementById('pf-em').value=curUser.em;
+  initAll();
+  toast('ok','Welcome to SolarServe Pro!','Signed in as '+curUser.nm+' 🎉');
+}
+function logout(){document.getElementById('app').style.display='none';document.getElementById('auth-screen').style.display='flex';curUser=null;}
+
+// ═══ NAV ═══
+const TITLES={dashboard:'Dashboard',analytics:'Analytics',book:'Book a Service',bookings:'All Bookings',schedule:'Schedule',technicians:'Technicians',customers:'Customers',reviews:'Reviews',notifications:'Notifications',settings:'Settings',profile:'My Profile'};
+function go(page, el) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  document.getElementById('pg-' + page).classList.add('on');
+
+  if (page === "dashboard") {
+    initDash();
+  }
+}
+
+// ═══ INIT ALL ═══
+function initAll(){
+  initDash();initAnalytics();initSvcCards();initBkPage();initSched();
+  initTechs();initCusts();initRvs();initNotifs();updCounts();
+  const tom=new Date();tom.setDate(tom.getDate()+1);
+  document.getElementById('bkd').min=tom.toISOString().split('T')[0];
+}
+async function loadRecentBookings() {
+  const res = await fetch("/bookings");
+  const data = await res.json();
+
+  // take latest 5
+  const recent = data.slice(0, 5);
+
+  document.getElementById("d-bktbl").innerHTML = recent.map(b => `
+    <tr>
+      <td>BK-${b.id}</td>
+      <td>${b.name}</td>
+      <td>${b.service}</td>
+      <td>₹${b.amount}</td>
+      <td>
+        <span style="
+          font-size:.75rem;
+          font-weight:700;
+          color:${getStatusColor(b.status)}
+        ">
+          ${b.status}
+        </span>
+      </td>
+    </tr>
+  `).join('');
+}
+function getStatusColor(status) {
+  switch (status) {
+    case "pending": return "orange";
+    case "confirmed": return "blue";
+    case "in-progress": return "purple";
+    case "completed": return "green";
+    case "cancelled": return "red";
+    default: return "gray";
+  }
+}
+
+// ═══ DASHBOARD ═══
+async function initDash() {
+  const res = await fetch("/stats");
+  const data = await res.json();
+
+  // Update UI
+  document.querySelectorAll(".stat-val")[0].textContent = data.total;
+  document.querySelectorAll(".stat-val")[1].textContent = data.completed;
+  document.querySelectorAll(".stat-val")[2].textContent = data.total - data.completed;
+
+  // revenue with ₹
+  document.querySelectorAll(".stat-val")[3].textContent = "₹" + data.revenue;
+
+  loadRecentBookings();
+}
+
+// ═══ ANALYTICS ═══
+function initAnalytics(){
+  const ms=['J','F','M','A','M','J','J','A','S','O','N','D'],mv=[18,22,28,35,42,38,45,41,39,47,52,58],mx=58;
+  document.getElementById('mchart').innerHTML=ms.map((m,i)=>`
+    <div class="bgrp">
+      <div class="bfill" style="height:${Math.round(mv[i]/mx*130)+6}px;background:linear-gradient(0deg,var(--blue),var(--blue-lt))" data-v="${mv[i]}"></div>
+      <span class="blbl">${m}</span>
+    </div>`).join('');
+  const rev=[{nm:'Solar Installation',amt:'₹6,84,000',pct:53,c:'linear-gradient(90deg,var(--pink),var(--pink-lt))'},{nm:'Battery Replacement',amt:'₹2,42,000',pct:19,c:'linear-gradient(90deg,var(--purple),var(--purple-lt))'},{nm:'Repair Services',amt:'₹1,86,000',pct:14,c:'linear-gradient(90deg,var(--blue),var(--blue-lt))'},{nm:'Maintenance',amt:'₹1,08,000',pct:8,c:'linear-gradient(90deg,var(--green-dk),var(--green))'},{nm:'Inspections',amt:'₹64,500',pct:5,c:'linear-gradient(90deg,#FF9F00,#FFB800)'}];
+  document.getElementById('rev-breakdown').innerHTML=rev.map(r=>`
+    <div class="prow">
+      <div class="phd"><span style="color:var(--slate);font-weight:600">${r.nm}</span><span style="font-weight:800;color:var(--green-dk)">${r.amt}</span></div>
+      <div class="pb"><div class="pf" style="width:${r.pct}%;background:${r.c}"></div></div>
+    </div>`).join('');
+  const t=TECHS[0];
+  document.getElementById('top-tech').innerHTML=`<div style="text-align:center"><div style="font-size:2.5rem;margin-bottom:8px">${t.ico}</div><div style="font-family:var(--font-head);font-weight:900;font-size:1rem;color:var(--ink)">${t.nm}</div><div style="font-size:.77rem;color:var(--slate);margin:4px 0 12px">${t.sp}</div><div style="display:flex;justify-content:center;gap:20px;margin-bottom:14px"><div><div style="font-family:var(--font-head);font-weight:900;color:var(--pink-dk);font-size:1.2rem">${t.rt}</div><div style="font-size:.67rem;color:var(--slate);font-weight:700">Rating</div></div><div><div style="font-family:var(--font-head);font-weight:900;font-size:1.2rem">${t.jbs}</div><div style="font-size:.67rem;color:var(--slate);font-weight:700">Total Jobs</div></div></div><div style="background:linear-gradient(135deg,var(--pink-pale),var(--blue-pale));border:1.5px solid rgba(255,45,120,0.15);border-radius:8px;padding:8px 12px;font-size:.78rem;font-weight:700;color:var(--pink-dk)">🏆 Top Performer This Month</div></div>`;
+  const splits=[{l:'Completed',n:187,c:'var(--green)'},{l:'Confirmed',n:34,c:'var(--blue)'},{l:'Pending',n:18,c:'#FF9F00'},{l:'Cancelled',n:8,c:'var(--pink)'}];
+  document.getElementById('st-split').innerHTML=splits.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:${s.c}"></div><span style="font-size:.84rem;font-weight:600">${s.l}</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:80px;height:6px;background:var(--fog);border-radius:3px;overflow:hidden"><div style="height:100%;border-radius:3px;background:${s.c};width:${Math.round(s.n/247*100)}%"></div></div>
+        <span style="font-family:var(--font-head);font-weight:900;font-size:.88rem;width:28px;text-align:right">${s.n}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ═══ SERVICE CARDS ═══
+function initSvcCards(){
+  document.getElementById('svc-cards').innerHTML=SVCS.map(s=>`
+    <div class="svc-card" onclick="selSvcFn('${s.id}',this)">
+      <div class="svc-ico">${s.ico}</div>
+      <div class="svc-name">${s.nm}</div>
+      <div class="svc-desc">${s.ds}</div>
+      <div class="svc-price">${s.price}</div>
+      <div class="svc-dur">⏱ ${s.dur}</div>
+    </div>`).join('');
+}
+function selSvcFn(id,el){
+  selSvc=SVCS.find(s=>s.id===id);
+  document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('sum-content').innerHTML=`
+    <div style="text-align:center;padding:14px 0 18px;border-bottom:2px solid rgba(255,45,120,0.12);margin-bottom:16px">
+      <div style="font-size:2.8rem;margin-bottom:10px">${selSvc.ico}</div>
+      <div class="sum-name">${selSvc.nm}</div>
+      <div class="sum-price">${selSvc.price}</div>
+    </div>
+    <div class="sum-row"><span>Service Type</span><span>${selSvc.nm}</span></div>
+    <div class="sum-row"><span>Duration</span><span>⏱ ${selSvc.dur}</span></div>
+    <div class="sum-row"><span>Warranty</span><span>🛡 ${selSvc.war}</span></div>
+    <div class="sum-row"><span>Inspection</span><span style="color:var(--green-dk)">✓ Included</span></div>
+    <div class="sum-row"><span>Post-service Support</span><span>24/7 helpline</span></div>
+    <div class="sum-row"><span>GST</span><span>18% (included)</span></div>
+    <div class="sum-row"><span>Cancellation</span><span>Free up to 2 hrs</span></div>
+    <div class="sum-div"></div>
+    <div class="sum-total"><span>Starting Price</span><span>${selSvc.price}</span></div>
+    <div class="sum-info">✓ All technicians are NABCEP certified, BIS licensed & fully insured across India</div>
+    <div style="margin-top:10px;padding:10px 12px;border-radius:var(--r-sm);background:var(--blue-pale);border:1.5px solid rgba(26,111,255,0.15);font-size:.76rem;font-weight:600;color:var(--blue-dk)">📞 Questions? Call: +91 1800 SOLAR01 (Toll-free)</div>`;
+}
+
+// ═══ BOOKINGS ═══
+async function initBkPage() {
+  const res = await fetch("/bookings");
+  const data = await res.json();
+
+  // convert backend format → your frontend format
+  BKS = data.map(b => ({
+    id: "BK-" + b.id,
+    cu: b.name,
+    city: "N/A",
+    sv: b.service,
+    tc: "Unassigned",
+    dt: b.date,
+    tm: "",
+    amt: b.amount,
+    pr: "Normal",
+    st: b.status,
+    addr: "",
+    notes: ""
+  }));
+
+  renderBks(BKS);
+}
+const PR_COLOR={'Normal':'var(--slate)','High Priority':'#B34500','Urgent / Emergency':'var(--pink-dk)'};
+function renderBks(data){
+  document.getElementById('bk-tbl').innerHTML=data.map(b=>`
+    <tr>
+      <td class="td-id" onclick="viewBk('${b.id}')">${b.id}</td>
+      <td><div class="td-name">${b.cu}</div><div class="td-muted">${b.city}</div></td>
+      <td><div style="font-weight:600;font-size:.83rem">${b.sv}</div></td>
+      <td class="td-muted">${b.tc}</td>
+      <td><div style="font-weight:600;font-size:.82rem">${b.dt}</div><div class="td-muted">${b.tm}</div></td>
+      <td class="td-inr">${inr(b.amt)}</td>
+      <td><span style="font-size:.77rem;font-weight:800;color:${PR_COLOR[b.pr]||'var(--slate)'}">${b.pr}</span></td>
+      <td>${bdg(b.st)}</td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-xs" onclick="viewBk('${b.id}')">View</button>
+        <button class="btn btn-blue btn-xs" onclick="cycSt('${b.id}')">Update</button>
+        <button class="btn btn-danger btn-xs" onclick="cnclBk('${b.id}')">Cancel</button>
+      </div></td>
+    </tr>`).join('');
+  document.getElementById('bk-pg').innerHTML=`<span>Showing <strong>${data.length}</strong> of <strong>${BKS.length}</strong> bookings · Total: <strong style="color:var(--green-dk)">${inr(data.reduce((a,b)=>a+b.amt,0))}</strong></span><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-xs">← Prev</button><button class="btn btn-primary btn-xs" style="background:linear-gradient(135deg,var(--pink),var(--blue))">Page 1</button><button class="btn btn-ghost btn-xs">Next →</button></div>`;
+}
+function filterBks(){
+  let d=[...BKS];
+  const st=document.getElementById('sf-st').value,sv=document.getElementById('sf-sv').value,tc=document.getElementById('sf-tc').value;
+  if(st!=='all')d=d.filter(b=>b.st===st);
+  if(sv!=='all')d=d.filter(b=>b.sid===sv);
+  if(tc!=='all')d=d.filter(b=>b.tc===tc);
+  renderBks(d);
+}
+function searchBks(q){
+  if(!q){renderBks(BKS);return;}
+  const ql=q.toLowerCase();
+  renderBks(BKS.filter(b=>b.cu.toLowerCase().includes(ql)||b.id.toLowerCase().includes(ql)||b.sv.toLowerCase().includes(ql)||b.tc.toLowerCase().includes(ql)));
+}
+const ST_CYC=['pending','confirmed','in-progress','completed'];
+async function cycSt(id) {
+  const realId = id.replace("BK-", "");
+
+  const order = ['pending','confirmed','in-progress','completed'];
+  const b = BKS.find(x => x.id === id);
+  if (!b) return;
+
+  const next = order[(order.indexOf(b.st) + 1) % order.length];
+
+  await fetch(`/bookings/${realId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ status: next })
+  });
+
+  initBkPage(); // refresh
+}
+async function cnclBk(id) {
+  const realId = id.replace("BK-", "");
+
+  await fetch(`/bookings/${realId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ status: "cancelled" })
+  });
+
+  initBkPage();
+}
+function viewBk(id){
+  const b=BKS.find(x=>x.id===id);if(!b)return;
+  document.getElementById('m-bk-t').textContent='Booking '+b.id;
+  document.getElementById('m-bk-c').innerHTML=`
+    <div style="background:linear-gradient(135deg,var(--pink-pale),var(--blue-pale));border-radius:var(--r-md);padding:16px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div><div style="font-size:.72rem;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">Booking Amount</div><div style="font-family:var(--font-head);font-size:1.8rem;font-weight:900;color:var(--green-dk)">${inr(b.amt)}</div></div>
+      <div>${bdg(b.st)}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;font-size:.85rem">
+      <div><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Customer</div><div style="font-weight:700">${b.cu}</div><div style="color:var(--slate)">${b.em}</div></div>
+      <div><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Service</div><div style="font-weight:700">${b.sv}</div></div>
+      <div><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Technician</div><div style="font-weight:700">${b.tc}</div></div>
+      <div><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Date & Time</div><div style="font-weight:700">${b.dt}</div><div style="color:var(--slate)">${b.tm}</div></div>
+      <div><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Priority</div><div style="font-weight:700;color:${PR_COLOR[b.pr]}">${b.pr}</div></div>
+      <div><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Location</div><div style="font-weight:700">${b.city}</div></div>
+      <div style="grid-column:1/-1"><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Address</div><div style="font-weight:600;color:var(--slate)">${b.addr}</div></div>
+      ${b.notes?`<div style="grid-column:1/-1"><div style="font-size:.7rem;color:var(--fog);font-weight:700;text-transform:uppercase;margin-bottom:3px">Notes</div><div style="color:var(--slate)">${b.notes}</div></div>`:''}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="cycSt('${b.id}');closeM('m-bkdetail')">Update Status</button>
+      <button class="btn btn-ghost" onclick="toast('ok','Email Sent','Confirmation sent to ${b.cu}!')">📧 Email Customer</button>
+      <button class="btn btn-ghost" onclick="toast('ok','SMS Sent','SMS sent to customer!')">📱 Send SMS</button>
+      <button class="btn btn-danger" onclick="cnclBk('${b.id}');closeM('m-bkdetail')">Cancel Booking</button>
+    </div>`;
+  openM('m-bkdetail');
+}
+async function submitBk() {
+  const name = document.getElementById("bkn").value;
+  const phone = document.getElementById("bkph").value;
+  const date = document.getElementById("bkd").value;
+
+  // simple validation (don’t overdo it)
+  if (!name || !phone || !date) {
+    alert("Please fill required fields");
+    return;
+  }
+
+  const res = await fetch("/bookings", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: name,
+      phone: phone,
+      service: "installation",   // we’ll improve this later
+      date: date,
+      amount: 5000               // temporary fixed value
+    })
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    alert("Booking saved!");
+
+    initBkPage();   // refresh bookings table
+    initDash();     // refresh dashboard stats
+    clearBk();      // optional: reset form
+  } else {
+    alert("Error saving booking");
+  }
+}
+function clearBk(){
+  ['bkn','bkph','bkem','bkd','bka','bkct','bkno'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});
+  ['bkt','bktech','bkpr','bksz','bkpay'].forEach(i=>{const e=document.getElementById(i);if(e)e.selectedIndex=0;});
+  document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  selSvc=null;
+  document.getElementById('sum-content').innerHTML=`<div style="text-align:center;padding:28px 0;color:var(--slate)"><div style="font-size:2.5rem;margin-bottom:12px;opacity:.3">☀</div><div style="font-size:.87rem;font-weight:600">Select a service type to see pricing & details</div></div>`;
+}
+
+// ═══ SCHEDULE ═══
+function initSched(){renderSched();}
+function chDay(n){dayOff+=n;renderSched();}
+function renderSched(){
+  const d=new Date();d.setDate(d.getDate()+dayOff);
+  document.getElementById('sched-dt').textContent=d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const ds=d.toISOString().split('T')[0];
+  const db=BKS.filter(b=>b.dt===ds&&b.st!=='cancelled');
+  document.getElementById('sched-body').innerHTML=db.length===0
+    ?`<div style="text-align:center;padding:48px;color:var(--slate)"><div style="font-size:2.5rem;margin-bottom:14px">📅</div><div style="font-family:var(--font-head);font-weight:700;font-size:1rem">No bookings scheduled for this day</div><button class="btn btn-primary" style="margin-top:16px" onclick="go('book',null)">+ Book a Service</button></div>`
+    :`<div style="display:flex;flex-direction:column;gap:12px">`+db.map(b=>`
+      <div style="display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center;padding:14px 16px;background:linear-gradient(90deg,var(--pink-pale),var(--blue-pale));border:1.5px solid rgba(255,45,120,0.1);border-radius:var(--r-md)">
+        <div style="font-family:var(--font-head);font-weight:800;font-size:.88rem;background:linear-gradient(135deg,var(--pink-dk),var(--blue-dk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${b.tm.split('–')[0].trim()}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-weight:700;font-size:.9rem">${b.cu}</div>
+            <div style="font-size:.79rem;color:var(--slate)">${b.sv} · ${b.tc}</div>
+            <div style="font-size:.75rem;color:var(--slate)">${b.addr}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--font-head);font-weight:900;color:var(--green-dk)">${inr(b.amt)}</span>
+            ${bdg(b.st)}
+            <button class="btn btn-ghost btn-xs" onclick="viewBk('${b.id}')">View</button>
+          </div>
+        </div>
+      </div>`).join('')+'</div>';
+}
+
+// ═══ TECHNICIANS ═══
+function initTechs(){
+  document.getElementById('tech-grid').innerHTML=TECHS.map(t=>`
+    <div class="tech-card">
+      <div class="t-av-wrap">
+        <div class="t-av" style="background:${t.co}15;border-color:${t.co}40;font-size:1.9rem">${t.ico}</div>
+        <div class="t-sdot" style="background:${t.st==='available'?'var(--green)':'#FF9F00'}"></div>
+      </div>
+      <div class="t-name">${t.nm}</div>
+      <div class="t-spec">${t.sp}</div>
+      <div class="t-stats">
+        <div class="t-stat"><div class="v">${t.rt}</div><div class="l">Rating</div></div>
+        <div class="t-stat"><div class="v">${t.jbs}</div><div class="l">Jobs</div></div>
+        <div class="t-stat"><div class="v">${t.exp}</div><div class="l">Exp.</div></div>
+      </div>
+      <div class="t-skills">${t.skills.map(s=>`<span class="t-skill">${s}</span>`).join('')}</div>
+      <div style="margin-bottom:10px">${t.st==='available'?'<span class="badge b-active">● Available</span>':'<span class="badge b-inprogress">● On Job</span>'}</div>
+      <div style="font-size:.73rem;color:var(--slate);font-weight:700;margin-bottom:12px">${t.cert} Certified</div>
+      <div class="t-btns">
+        <button class="btn btn-ghost btn-xs" onclick="toast('ok','Calling','Calling ${t.nm}...')">📞 Call</button>
+        <button class="btn btn-ghost btn-xs" onclick="toast('ok','Email Sent','Email sent to ${t.em}!')">📧 Email</button>
+        <button class="btn btn-blue btn-xs" onclick="toast('inf','Profile','Full profile coming soon!')">Profile</button>
+      </div>
+    </div>`).join('');
+}
+function addTech(){
+  const nm=document.getElementById('nt-n').value;
+  if(!nm){toast('er','Missing','Enter technician name.');return;}
+  TECHS.push({nm,sp:document.getElementById('nt-sp').value,rt:5.0,jbs:0,ph:document.getElementById('nt-ph').value||'—',em:document.getElementById('nt-em').value||'—',skills:[document.getElementById('nt-sp').value.split(' ')[0]],st:'available',exp:document.getElementById('nt-ex').value+' yrs',cert:document.getElementById('nt-ct').value,co:'#'+Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0'),ico:'🔧'});
+  initTechs();closeM('m-addtech');toast('ok','Technician Added!',`${nm} joined the team!`);
+  document.getElementById('nt-n').value='';
+}
+
+// ═══ CUSTOMERS ═══
+function initCusts(){renderCusts(CUSTS);}
+function renderCusts(data){
+  document.getElementById('cust-tbl').innerHTML=data.map(c=>`
+    <tr>
+      <td class="td-name">${c.nm}</td>
+      <td class="td-muted">${c.em}</td>
+      <td class="td-muted">${c.ph}</td>
+      <td class="td-muted">${c.city}</td>
+      <td style="text-align:center;font-family:var(--font-head);font-weight:900">${c.bks}</td>
+      <td class="td-inr">${inr(c.spent)}</td>
+      <td class="td-muted">${c.jn}</td>
+      <td>${bdg(c.st)}</td>
+      <td><div style="display:flex;gap:5px">
+        <button class="btn btn-ghost btn-xs" onclick="toast('inf','Customer','Detail page coming soon!')">View</button>
+        <button class="btn btn-ghost btn-xs" onclick="toast('ok','Email','Email sent to ${c.nm}!')">📧</button>
+        <button class="btn btn-ghost btn-xs" onclick="toast('ok','SMS','SMS sent to ${c.nm}!')">📱</button>
+      </div></td>
+    </tr>`).join('');
+}
+function searchCusts(q){if(!q){renderCusts(CUSTS);return;}const ql=q.toLowerCase();renderCusts(CUSTS.filter(c=>c.nm.toLowerCase().includes(ql)||c.em.toLowerCase().includes(ql)));}
+function filtCusts(v){renderCusts(v==='all'?CUSTS:CUSTS.filter(c=>c.st===v));}
+function addCust(){
+  const nm=document.getElementById('nc-n').value,em=document.getElementById('nc-em').value;
+  if(!nm||!em){toast('er','Missing','Name & email required.');return;}
+  CUSTS.unshift({nm,em,ph:document.getElementById('nc-ph').value||'—',city:document.getElementById('nc-loc').value||'—',bks:0,spent:0,jn:'Mar 2025',st:'active'});
+  initCusts();closeM('m-addcust');toast('ok','Customer Added!',`${nm} registered!`);
+}
+
+// ═══ REVIEWS ═══
+function initRvs(){renderRvs(RVS);}
+function renderRvs(data){
+  document.getElementById('rv-cnt').textContent=data.length;
+  document.getElementById('rv-list').innerHTML=data.map(r=>`
+    <div class="rv-card">
+      <div class="rv-hdr">
+        <div class="rv-user">
+          <div class="rv-av">${r.nm[0]}</div>
+          <div><div class="rv-nm">${r.nm}</div><div class="rv-dt">${r.dt}</div></div>
+        </div>
+        <div class="rv-stars">${'★'.repeat(r.rt)}${'☆'.repeat(5-r.rt)}</div>
+      </div>
+      <span class="rv-tech-tag">🔧 ${r.tc} · ${r.sv}</span>
+      <div class="rv-txt">"${r.cm}"</div>
+      ${r.ver?'<div class="rv-verify">✓ Verified Booking</div>':''}
+    </div>`).join('');
+}
+function sortRvs(v){const s=[...RVS];if(v==='hi')s.sort((a,b)=>b.rt-a.rt);else if(v==='lo')s.sort((a,b)=>a.rt-b.rt);renderRvs(s);}
+function setRat(n){selRat=n;document.querySelectorAll('.s-inp').forEach((s,i)=>s.classList.toggle('lit',i<n));}
+function submitRv(){
+  const nm=document.getElementById('rvn').value,cm=document.getElementById('rvc').value;
+  if(!nm||!selRat||!cm){toast('er','Incomplete Review','Fill all fields and select a rating.');return;}
+  RVS.unshift({nm,tc:document.getElementById('rvt').value,sv:document.getElementById('rvs').value,rt:selRat,cm,dt:new Date().toISOString().split('T')[0],ver:true});
+  renderRvs(RVS);
+  ['rvn','rvb','rvc'].forEach(i=>document.getElementById(i).value='');
+  setRat(0);selRat=0;
+  toast('ok','Review Submitted!','Thank you for your feedback! ⭐');
+  addN('⭐','New Review Received',`${nm} left a ${selRat}-star review`,'Just now','review');
+}
+
+// ═══ NOTIFICATIONS ═══
+function initNotifs(){renderNotifs();}
+const NI_COLORS={booking:'rgba(255,45,120,0.1)',success:'rgba(0,200,150,0.1)',review:'rgba(255,184,0,0.1)',assign:'rgba(26,111,255,0.1)',reminder:'rgba(139,43,226,0.1)',payment:'rgba(0,200,150,0.12)',warning:'rgba(255,107,0,0.1)'};
+function renderNotifs(){
+  document.getElementById('notif-list').innerHTML=NOTIFS.map(n=>`
+    <div class="notif-item ${n.ur?'unread':''}" onclick="markOneR(${n.id})">
+      <div class="ni-ico" style="background:${NI_COLORS[n.tp]||'rgba(255,45,120,0.1)'}">${n.ico}</div>
+      <div style="flex:1"><div class="ni-title">${n.ti}</div><div class="ni-msg">${n.mg}</div><div class="ni-time">🕐 ${n.tm}</div></div>
+      ${n.ur?'<div class="ni-dot"></div>':''}
+    </div>`).join('');
+  updCounts();
+}
+function addN(ico,ti,mg,tm,tp='booking'){NOTIFS.unshift({id:Date.now(),ico,ti,mg,tm,tp,ur:true});renderNotifs();}
+function markOneR(id){const n=NOTIFS.find(x=>x.id===id);if(n)n.ur=false;renderNotifs();}
+function markAllR(){NOTIFS.forEach(n=>n.ur=false);renderNotifs();toast('ok','All Read','All notifications marked as read.');}
+function clearAllN(){NOTIFS=[];renderNotifs();toast('inf','Cleared','All notifications cleared.');}
+function updCounts(){
+  const un=NOTIFS.filter(n=>n.ur).length;
+  const pn=BKS.filter(b=>b.st==='pending').length;
+  document.getElementById('p-cnt').textContent=pn;
+  document.getElementById('u-cnt').textContent=un;
+  document.getElementById('nd').style.display=un>0?'block':'none';
+}
+
+// ═══ PROFILE / SETTINGS ═══
+function saveProf(){
+  const fn=document.getElementById('pf-fn').value,ln=document.getElementById('pf-ln').value,em=document.getElementById('pf-em').value;
+  const nm=(fn+' '+ln).trim();
+  curUser.nm=nm;curUser.em=em;
+  document.getElementById('sb-nm').textContent=nm;
+  document.getElementById('d-nm').textContent=fn;
+  document.getElementById('pr-nm').textContent=nm;
+  document.getElementById('pr-em').textContent=em;
+  toast('ok','Profile Saved!','Your profile has been updated.');
+}
+
+// ═══ GLOBAL SEARCH ═══
+function gSearch(q){if(q&&q.length>=2){const r=BKS.filter(b=>b.cu.toLowerCase().includes(q.toLowerCase())||b.id.toLowerCase().includes(q.toLowerCase()));if(r.length>0)toast('inf','Search',`Found ${r.length} booking(s). Go to All Bookings.`);}}
+
+// ═══ MODAL ═══
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-ov').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ═══ EXPORT ═══
+function exportRpt(){toast('ok','Export Started','Generating report...');setTimeout(()=>toast('ok','Export Ready','SolarServe_Report_Mar2025.pdf downloaded!'),1800);}
+
+// ═══ TOAST ═══
+const TICONS={ok:'✅',er:'❌',inf:'ℹ',warn:'⚠'};
+function toast(tp,title,msg){
+  const el=document.createElement('div');
+  el.className='toast '+tp;
+  el.innerHTML=`<div class="t-ico">${TICONS[tp]||'🔔'}</div><div><div class="t-title">${title}</div><div class="t-msg">${msg}</div></div>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(50px)';el.style.transition='.3s ease';setTimeout(()=>el.remove(),300);},4000);
+}
+
+// ═══ BADGE HELPER ═══
+function bdg(s){const M={pending:'b-pending',confirmed:'b-confirmed','in-progress':'b-inprogress',completed:'b-completed',cancelled:'b-cancelled',active:'b-active',inactive:'b-inactive'};const L={pending:'Pending',confirmed:'Confirmed','in-progress':'In Progress',completed:'Completed',cancelled:'Cancelled',active:'Active',inactive:'Inactive'};return`<span class="badge ${M[s]||'b-pending'}">${L[s]||s}</span>`;}
+</script>
+</body>
+</html>
